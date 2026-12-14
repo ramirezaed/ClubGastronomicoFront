@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useReports } from "@/hook/useReports";
+import { useCompany } from "@/hook/useCompany";
 import { ErrorState } from "@/app/components/ui/errorState";
 import { TrendingUp, Trophy, Clock, XCircle, BarChart3, ArrowUpDown } from "lucide-react";
 import { ReportsTabs } from "@/app/components/reports/ReportsTabs";
@@ -13,6 +14,9 @@ import { CancellationsAnalysisReport } from "@/app/components/reports/CancelledA
 import { EvolutionsMonths } from "@/app/components/reports/EvolutionsMonths";
 
 type TabId = "ventas" | "top" | "topandleast" | "horas" | "cancelaciones" | "evolucion";
+
+const FREE_TABS: TabId[] = ["ventas", "top"];
+const PREMIUM_TABS: TabId[] = ["ventas", "top", "topandleast", "horas", "cancelaciones", "evolucion"];
 
 export default function Reports() {
   const {
@@ -34,10 +38,27 @@ export default function Reports() {
     fetchEvolutions,
   } = useReports();
 
+  const { company, loading: loadingPlan, error: errorPlan, fetchMeCompany } = useCompany();
+
   const today = new Date().toISOString().split("T")[0];
   const [activeTab, setActiveTab] = useState<TabId>("ventas");
 
-  const tabs = [
+  // 1) Traer la company del usuario autenticado (para leer el plan)
+  useEffect(() => {
+    fetchMeCompany();
+  }, [fetchMeCompany]);
+
+  const planName = company?.subscription_plan?.name ?? null;
+
+  const allowedTabs = useMemo<TabId[]>(() => {
+    if (!planName) return [];
+    const p = planName.toLowerCase();
+    if (p === "premium") return PREMIUM_TABS;
+    if (p === "free") return FREE_TABS;
+    return FREE_TABS; // fallback seguro
+  }, [planName]);
+
+  const allTabs = [
     {
       id: "ventas" as const,
       label: "Ventas y Cancelaciones",
@@ -70,15 +91,30 @@ export default function Reports() {
     },
   ];
 
+  const tabs = useMemo(
+    () => allTabs.filter((t) => allowedTabs.includes(t.id)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [allowedTabs],
+  );
+
+  // 2) Fetches según el plan
   useEffect(() => {
+    if (loadingPlan || !planName) return;
+
+    // Siempre (Free y Premium)
     fetchDailySales(today);
     fetchCanceledSales(today);
     fetchTopItems();
-    fetchTopAndLeast();
-    fetchTopHours(today, today);
-    fetchCancellationsAnalysis(today, today);
-    fetchEvolutions();
+
+    // Solo Premium
+    if (allowedTabs.includes("topandleast")) fetchTopAndLeast();
+    if (allowedTabs.includes("horas")) fetchTopHours(today, today);
+    if (allowedTabs.includes("cancelaciones")) fetchCancellationsAnalysis(today, today);
+    if (allowedTabs.includes("evolucion")) fetchEvolutions();
   }, [
+    planName,
+    loadingPlan,
+    allowedTabs,
     today,
     fetchDailySales,
     fetchCanceledSales,
@@ -88,6 +124,13 @@ export default function Reports() {
     fetchCancellationsAnalysis,
     fetchEvolutions,
   ]);
+
+  // 3) Si el tab activo no está permitido (ej. plan cambió), vuelve a "ventas"
+  useEffect(() => {
+    if (allowedTabs.length && !allowedTabs.includes(activeTab)) {
+      setActiveTab("ventas");
+    }
+  }, [allowedTabs, activeTab]);
 
   const handleSalesSearch = async (date: string) => {
     await fetchDailySales(date);
@@ -106,35 +149,52 @@ export default function Reports() {
     await fetchCancellationsAnalysis(dateFrom, dateTo);
   };
 
+  if (loadingPlan) {
+    return (
+      <div className="min-h-screen bg-slate-50 p-4 sm:p-6 lg:p-8">
+        <div className="max-w-7xl mx-auto">Cargando plan…</div>
+      </div>
+    );
+  }
+
+  if (errorPlan) {
+    return (
+      <ErrorState
+        title={errorPlan}
+        subtitle="No se pudo obtener el plan de la empresa"
+        onRetry={() => fetchMeCompany()}
+      />
+    );
+  }
+
   if (error) {
     return (
       <ErrorState
         title={error}
         subtitle="Por favor intentelo más tarde"
         onRetry={() => {
+          fetchDailySales(today);
+          fetchCanceledSales(today);
           fetchTopItems();
-          fetchTopAndLeast();
-          fetchTopHours(today, today);
-          fetchCancellationsAnalysis(today, today);
-          fetchEvolutions();
+
+          if (allowedTabs.includes("topandleast")) fetchTopAndLeast();
+          if (allowedTabs.includes("horas")) fetchTopHours(today, today);
+          if (allowedTabs.includes("cancelaciones")) fetchCancellationsAnalysis(today, today);
+          if (allowedTabs.includes("evolucion")) fetchEvolutions();
         }}
       />
     );
   }
 
   return (
-    // Fondo general de la página (empresarial, limpio)
     <div className="min-h-screen bg-slate-50 p-4 sm:p-6 lg:p-8">
-      {/* Contenedor principal */}
       <div className="max-w-7xl mx-auto flex flex-col gap-6">
-        {/* Contenedor de los Tabs */}
         <ReportsTabs
           tabs={tabs}
           activeTab={activeTab}
           onTabChange={(tabId) => setActiveTab(tabId as TabId)}
           className="w-full"
         >
-          {/* Contenido de los reportes, envuelto en una tarjeta blanca para resaltar */}
           <div className="bg-white border border-slate-200 shadow-sm rounded-xl p-4 sm:p-6 w-full">
             {activeTab === "ventas" && (
               <SalesReport

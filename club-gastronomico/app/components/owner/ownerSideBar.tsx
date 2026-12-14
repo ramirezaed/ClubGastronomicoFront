@@ -70,14 +70,17 @@ export function OwnerSideBar() {
       {/* Botón hamburguesa - solo visible en el celular */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="lg:hidden fixed top-4 right-4 z-50 p-2 rounded-xl bg-white shadow-lg border border-gray-200 hover:scale-105 transition-all duration-200"
+        className="lg:hidden fixed top-4 right-4 z-50 p-2 rounded-xl bg-slate-800 shadow-lg shadow-black/30 border border-slate-700 hover:bg-slate-700 hover:scale-105 transition-all duration-200"
       >
-        {isOpen ? <X className="w-6 h-6 text-gray-700" /> : <Menu className="w-6 h-6 text-gray-700" />}
+        {isOpen ? <X className="w-6 h-6 text-slate-100" /> : <Menu className="w-6 h-6 text-slate-100" />}
       </button>
 
       {/* Overlay - solo en celular*/}
       {isOpen && (
-        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-40 lg:hidden" onClick={() => setIsOpen(false)} />
+        <div
+          className="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-40 lg:hidden"
+          onClick={() => setIsOpen(false)}
+        />
       )}
 
       <aside
@@ -86,56 +89,56 @@ export function OwnerSideBar() {
           top-0 left-0
           h-screen
           w-72 lg:w-64
-          bg-white
-          border-r border-gray-200
+          bg-slate-900
+          border-r border-slate-700/70
           z-40
           transform transition-transform duration-300 ease-in-out
           ${isOpen ? "translate-x-0" : "-translate-x-full"}
           lg:translate-x-0
           flex flex-col
-          shadow-xl
+          shadow-xl shadow-black/40
         `}
       >
         {/* HEADER DESPLEGABLE */}
-        <div className="relative shrink-0 border-b border-gray-200" ref={dropdownRef}>
+        <div className="relative shrink-0 border-b border-slate-700/70" ref={dropdownRef}>
           <button
             onClick={() => setIsProfileOpen(!isProfileOpen)}
-            className="w-full p-4 flex items-center gap-3 hover:bg-gray-50 transition-colors focus:outline-none"
+            className="w-full p-4 flex items-center gap-3 hover:bg-slate-800/80 transition-colors focus:outline-none"
           >
-            <div className="w-10 h-10 rounded-2xl bg-linear-to-br from-indigo-500 to-purple-600 shadow-lg flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-2xl bg-linear-to-br from-sky-500 to-indigo-600 shadow-lg flex items-center justify-center shrink-0">
               <UserIcon className="w-5 h-5 text-white" />
             </div>
 
             <div className="min-w-0 flex-1 text-left">
-              <p className="text-sm font-semibold text-gray-800 truncate">{session?.user.name || "Usuario"}</p>
-              <p className="text-xs text-gray-500 truncate">{session?.user.email || "correo@ejemplo.com"}</p>
+              <p className="text-sm font-semibold text-slate-100 truncate">{session?.user.name || "Usuario"}</p>
+              <p className="text-xs text-slate-400 truncate">{session?.user.email || "correo@ejemplo.com"}</p>
             </div>
 
             <ChevronDown
-              className={`w-4 h-4 text-gray-400 transition-transform duration-200 ${isProfileOpen ? "rotate-180" : ""}`}
+              className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${isProfileOpen ? "rotate-180" : ""}`}
             />
           </button>
 
           {/* MENÚ FLOTANTE DESPLEGABLE */}
           {isProfileOpen && (
-            <div className="absolute top-full left-2 right-2 mt-1 bg-white border border-gray-200 rounded-xl shadow-lg overflow-hidden z-50 py-1">
+            <div className="absolute top-full left-2 right-2 mt-1 bg-slate-800 border border-slate-700 rounded-xl shadow-lg shadow-black/50 overflow-hidden z-50 py-1">
               <Link
                 href="/me"
                 onClick={() => {
                   setIsProfileOpen(false);
                   setIsOpen(false); // Cierra el menú móvil si está abierto
                 }}
-                className="flex items-center gap-2 px-4 py-2.5 text-sm text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 transition-colors"
+                className="flex items-center gap-2 px-4 py-2.5 text-sm text-slate-100 hover:bg-sky-500/20 hover:text-sky-200 transition-colors"
               >
                 <UserCircle className="w-4 h-4" />
                 Mi Perfil
               </Link>
 
-              <div className="h-px bg-gray-100 my-1 mx-2" />
+              <div className="h-px bg-slate-700 my-1 mx-2" />
 
               <button
                 onClick={logout}
-                className="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-red-600 hover:cursor-pointer hover:bg-red-50 transition-colors text-left"
+                className="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-red-300 hover:cursor-pointer hover:bg-red-500/20 hover:text-red-200 transition-colors text-left"
               >
                 <LogOut className="w-4 h-4" />
                 Cerrar sesión
@@ -157,15 +160,15 @@ export function OwnerSideBar() {
                   flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 
                   ${
                     item.active
-                      ? "bg-linear-to-r from-indigo-50 to-purple-50 text-indigo-700 font-medium shadow-sm"
-                      : "text-gray-600 hover:bg-gray-50 hover:text-indigo-600 hover:scale-[1.02]"
+                      ? "bg-linear-to-r from-sky-500/25 to-indigo-500/25 text-sky-100 font-medium shadow-sm shadow-sky-900/30"
+                      : "text-slate-300 hover:bg-slate-800 hover:text-sky-200 hover:scale-[1.02] hover:shadow-md hover:shadow-sky-950/30"
                   }
                 `}
               >
-                <Icon className={`w-5 h-5 ${item.active ? "text-indigo-600" : "text-gray-400"}`} />
+                <Icon className={`w-5 h-5 ${item.active ? "text-sky-300" : "text-slate-400"}`} />
                 <span>{item.label}</span>
                 {item.active && (
-                  <div className="ml-auto w-1 h-6 bg-linear-to-b from-indigo-500 to-purple-600 rounded-full" />
+                  <div className="ml-auto w-1 h-6 bg-linear-to-b from-sky-400 to-indigo-500 rounded-full" />
                 )}
               </Link>
             );
@@ -174,7 +177,7 @@ export function OwnerSideBar() {
 
         {/* Footer opcional (puedes dejar solo un pequeño espacio o info) */}
         <div className="p-4 text-center">
-          <p className="text-xs text-gray-400">© Club Gastronómico</p>
+          <p className="text-xs text-slate-500">© Club Gastronómico</p>
         </div>
       </aside>
     </>

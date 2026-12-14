@@ -41,3 +41,8 @@ export async function searchCompany(name?: string): Promise<Company[]> {
   const { data } = await api.post<Company[]>(`/company/search`, { name });
   return data;
 }
+
+export async function meCompany(): Promise<Company> {
+  const { data } = await api.get<Company>(`/company/me`);
+  return data;
+}

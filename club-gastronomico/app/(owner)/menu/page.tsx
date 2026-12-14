@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import { useMenu } from "@/hook/useMenu";
 import { getItemsParams, MenuItem } from "@/types/menu.types";
 import { Search, Package, CheckCircle, XCircle, AlertCircle, Eye, Plus } from "lucide-react";
@@ -15,7 +14,6 @@ interface FilterState {
 }
 
 export default function MenuPage() {
-  const router = useRouter();
   const { menu, loading, pageLoading, error, fetchMenu, goToPage, pagination } = useMenu();
   const [searchTerm, setSearchTerm] = useState("");
   const [filteredMenu, setFilteredMenu] = useState<MenuItem[]>([]);

@@ -107,7 +107,7 @@ export function TopItemsReport({ topItems, onSearch, today }: TopItemsReportProp
                     ))}
                   </Pie>
                   <Tooltip
-                    formatter={(value: number) => `$${value.toLocaleString("es-AR")}`}
+                    formatter={(value) => `$${Number(value ?? 0).toLocaleString("es-AR")}`}
                     contentStyle={{
                       backgroundColor: "white",
                       border: "1px solid #e2e8f0",

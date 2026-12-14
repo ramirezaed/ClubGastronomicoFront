@@ -117,7 +117,7 @@ export default function CategoryDetailPage() {
               </p>
             </div>
             <div className="flex items-center gap-3">
-              <StatusToggle isActive={category.is_active} onToggle={handleToggleStatus} isLoading={toggleLoading} />
+              <StatusToggle isActive={category.is_active} onToggle={handleToggleStatus} loading={toggleLoading} />
               <span className="min-w-15 text-sm font-medium text-slate-600">
                 {category.is_active ? "Activo" : "Inactivo"}
               </span>

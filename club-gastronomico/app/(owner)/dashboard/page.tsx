@@ -12,6 +12,7 @@ import { TopAndLeastReport } from "@/app/components/reports/TopAndLeastReport";
 import { TopHoursReport } from "@/app/components/reports/TopHoursReport";
 import { CancellationsAnalysisReport } from "@/app/components/reports/CancelledAnalisys";
 import { EvolutionsMonths } from "@/app/components/reports/EvolutionsMonths";
+import { LoadingState } from "@/app/components/ui/loandigstate";
 
 type TabId = "ventas" | "top" | "topandleast" | "horas" | "cancelaciones" | "evolucion";
 
@@ -150,11 +151,7 @@ export default function Reports() {
   };
 
   if (loadingPlan) {
-    return (
-      <div className="min-h-screen bg-slate-50 p-4 sm:p-6 lg:p-8">
-        <div className="max-w-7xl mx-auto">Cargando plan…</div>
-      </div>
-    );
+    return <LoadingState />;
   }
 
   if (errorPlan) {

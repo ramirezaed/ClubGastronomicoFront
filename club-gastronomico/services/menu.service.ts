@@ -11,8 +11,8 @@ import {
   UpdateMenuResponse,
 } from "@/types/menu.types";
 
-export async function getMenu(params?: getItemsParams): Promise<PaginationResponse<Menu>> {
-  const { data } = await api.get<PaginationResponse<Menu>>(`/menu-items`, { params });
+export async function getMenu(params?: getItemsParams): Promise<PaginationResponse<MenuItem>> {
+  const { data } = await api.get<PaginationResponse<MenuItem>>(`/menu-items`, { params });
   return data;
 }
 

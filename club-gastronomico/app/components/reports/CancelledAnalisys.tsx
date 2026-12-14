@@ -158,14 +158,14 @@ export function CancellationsAnalysisReport({ analysis, onSearch, today }: Cance
                       outerRadius={80}
                       fill="#8884d8"
                       dataKey="value"
-                      label={({ name, percent }) => `${(percent * 100).toFixed(0)}%`}
+                      label={({ percent }) => `${((percent ?? 0) * 100).toFixed(0)}%`}
                     >
                       {pieData.map((entry, index) => (
                         <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                       ))}
                     </Pie>
                     <Tooltip
-                      formatter={(value: any, name: any, props: any) => {
+                      formatter={(value: any, name: any) => {
                         const item = pieData.find((d) => d.name === name);
                         return [`${value} cancelaciones (${item?.percentage || 0}%)`, ""];
                       }}

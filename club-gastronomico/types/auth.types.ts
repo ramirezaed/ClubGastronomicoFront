@@ -27,3 +27,8 @@ export interface LoginCredentials {
   email: string;
   password: string;
 }
+
+export interface IUpdatePassword {
+  currentPassword: string;
+  newPassword: string;
+}

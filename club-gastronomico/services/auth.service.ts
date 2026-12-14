@@ -1,5 +1,6 @@
-import { AuthResponse, IRegisterUserResponse, IRegisterUser } from "@/types/auth.types";
+import { AuthResponse, IRegisterUserResponse, IRegisterUser, IUpdatePassword } from "@/types/auth.types";
 import axios from "axios";
+import api from "@/lib/axios";
 
 export const loginRequest = async (credentials: { email: string; password: string }): Promise<AuthResponse | null> => {
   try {
@@ -70,4 +71,9 @@ export async function resetPassword(token: string, newPassword: string): Promise
     }
     throw new Error("ocurrio un error inesperado");
   }
+}
+
+export async function changePassword(params: IUpdatePassword): Promise<{ message: string }> {
+  const { data } = await api.patch<{ message: string }>(`/auth/change-password`, params);
+  return data;
 }

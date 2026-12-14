@@ -143,7 +143,7 @@ export default function CreateOrderPage() {
         <h1 className="text-2xl font-bold text-slate-800">Registrar pedido</h1>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-6">
+      <div className="grid grid-cols-1 xl:grid-cols-[1fr_360px] gap-6">
         <div className="space-y-6">
           {/* Datos del cliente */}
           {/* <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-6"> */}
@@ -188,7 +188,6 @@ export default function CreateOrderPage() {
 
           {/* Productos */}
           <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-6 space-y-4">
-            {/* Título y buscador al lado */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-center gap-3">
                 <h2 className="text-lg font-semibold text-slate-800 shrink-0">Menú</h2>
@@ -238,7 +237,7 @@ export default function CreateOrderPage() {
                       )}
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-semibold text-slate-800 truncate">{item.name}</p>
-                        {/* Aquí está el stock nuevamente */}
+
                         <p className="text-xs text-slate-500 truncate">
                           {item.category?.name} · ${item.price} · stock {item.stock}
                         </p>

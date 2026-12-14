@@ -123,40 +123,48 @@ export default function Reports() {
   }
 
   return (
-    <div className="h-full bg-linear-to-br from-slate-50 via-white to-slate-100 p-4 sm:p-6 lg:p-8 overflow-hidden">
-      <div className="relative z-10 max-w-7xl mx-auto h-full flex flex-col">
+    // Fondo general de la página (empresarial, limpio)
+    <div className="min-h-screen bg-slate-50 p-4 sm:p-6 lg:p-8">
+      {/* Contenedor principal */}
+      <div className="max-w-7xl mx-auto flex flex-col gap-6">
+        {/* Contenedor de los Tabs */}
         <ReportsTabs
           tabs={tabs}
           activeTab={activeTab}
           onTabChange={(tabId) => setActiveTab(tabId as TabId)}
-          className="flex-1 min-h-0" // ← Agregar className aquí
+          className="w-full"
         >
-          {activeTab === "ventas" && (
-            <SalesReport
-              dailySales={dailySales}
-              canceledSales={canceledSales}
-              onSearch={handleSalesSearch}
-              today={today}
-            />
-          )}
+          {/* Contenido de los reportes, envuelto en una tarjeta blanca para resaltar */}
+          <div className="bg-white border border-slate-200 shadow-sm rounded-xl p-4 sm:p-6 w-full">
+            {activeTab === "ventas" && (
+              <SalesReport
+                dailySales={dailySales}
+                canceledSales={canceledSales}
+                onSearch={handleSalesSearch}
+                today={today}
+              />
+            )}
 
-          {activeTab === "top" && <TopItemsReport topItems={topItems} onSearch={handleTopItemsSearch} today={today} />}
+            {activeTab === "top" && (
+              <TopItemsReport topItems={topItems} onSearch={handleTopItemsSearch} today={today} />
+            )}
 
-          {activeTab === "topandleast" && <TopAndLeastReport data={topAndLeast} loading={loading} />}
+            {activeTab === "topandleast" && <TopAndLeastReport data={topAndLeast} loading={loading} />}
 
-          {activeTab === "horas" && (
-            <TopHoursReport topHours={topHours} onSearch={handleTopHoursSearch} today={today} />
-          )}
+            {activeTab === "horas" && (
+              <TopHoursReport topHours={topHours} onSearch={handleTopHoursSearch} today={today} />
+            )}
 
-          {activeTab === "cancelaciones" && (
-            <CancellationsAnalysisReport
-              analysis={analysisCancelled}
-              onSearch={handleCancellationsAnalysisSearch}
-              today={today}
-            />
-          )}
+            {activeTab === "cancelaciones" && (
+              <CancellationsAnalysisReport
+                analysis={analysisCancelled}
+                onSearch={handleCancellationsAnalysisSearch}
+                today={today}
+              />
+            )}
 
-          {activeTab === "evolucion" && <EvolutionsMonths evolutions={evolutions} loading={loading} />}
+            {activeTab === "evolucion" && <EvolutionsMonths evolutions={evolutions} loading={loading} />}
+          </div>
         </ReportsTabs>
       </div>
     </div>

@@ -2,6 +2,7 @@ import {
   activateDeactivateResponse,
   changeRol,
   getUserParams,
+  IupdateUser,
   PaginationResponse,
   registerEmploye,
   registerEmployeResponse,
@@ -47,5 +48,15 @@ export async function searchUser(name?: string, email?: string): Promise<User[]>
 
 export async function registerEmployee(params: registerEmploye): Promise<registerEmployeResponse> {
   const { data } = await api.post<registerEmployeResponse>(`/user/register`, params); //por body
+  return data;
+}
+
+export async function me(): Promise<User> {
+  const { data } = await api.get<User>(`/user/me`);
+  return data;
+}
+
+export async function meUpdate(params: IupdateUser): Promise<User> {
+  const { data } = await api.patch<User>(`/user/me`, params);
   return data;
 }

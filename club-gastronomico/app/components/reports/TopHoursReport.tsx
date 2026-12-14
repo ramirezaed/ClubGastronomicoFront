@@ -125,11 +125,15 @@ export function TopHoursReport({ topHours, onSearch, today }: TopHoursReportProp
                   </th>
                 </tr>
               </thead>
+
               <tbody className="divide-y divide-slate-100">
                 {topHours.top_hours.map((hour: topDayHour, index: number) => {
-                  // Extraer el día de la hora (asumiendo que label tiene formato "HH:00 - DD/MM")
-                  const day = hour.label.split(" - ")[1] || "N/A";
-                  const time = hour.label.split(" - ")[0] || hour.label;
+                  // 1. Separamos el label en palabras
+                  const parts = hour.label.split(" ");
+                  let day = parts[0] || "N/A";
+                  day = day.charAt(0).toUpperCase() + day.slice(1); // "Miércoles"
+                  const times = parts.filter((p: string) => p.includes(":"));
+                  const time = times.length > 1 ? `${times[0]} - ${times[1]}` : times[0] || hour.label;
 
                   return (
                     <tr

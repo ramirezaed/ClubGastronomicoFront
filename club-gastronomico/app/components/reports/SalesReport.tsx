@@ -57,7 +57,13 @@ export function SalesReport({ dailySales, canceledSales, onSearch, today }: Sale
             <div className="space-y-3">
               <div className="flex justify-between items-center py-2 border-b border-slate-200">
                 <span className="text-sm text-slate-600">Fecha</span>
-                <span className="text-sm font-medium text-slate-800">{dailySales.date}</span>
+                <span className="text-sm font-medium text-slate-800">
+                  {new Date(dailySales.date + "T00:00:00").toLocaleDateString("es-AR", {
+                    day: "2-digit",
+                    month: "2-digit",
+                    year: "numeric",
+                  })}
+                </span>
               </div>
               <div className="flex justify-between items-center py-2 border-b border-slate-200">
                 <span className="text-sm text-slate-600">Total pedidos</span>
@@ -88,7 +94,13 @@ export function SalesReport({ dailySales, canceledSales, onSearch, today }: Sale
             <div className="space-y-3">
               <div className="flex justify-between items-center py-2 border-b border-slate-200">
                 <span className="text-sm text-slate-600">Fecha</span>
-                <span className="text-sm font-medium text-slate-800">{canceledSales.date}</span>
+                <span className="text-sm font-medium text-slate-800">
+                  {new Date(canceledSales.date + "T00:00:00").toLocaleDateString("es-AR", {
+                    day: "2-digit",
+                    month: "2-digit",
+                    year: "numeric",
+                  })}
+                </span>
               </div>
               <div className="flex justify-between items-center py-2 bg-red-50 rounded-lg px-3 -mx-1">
                 <span className="text-sm font-medium text-red-700">Total canceladas</span>

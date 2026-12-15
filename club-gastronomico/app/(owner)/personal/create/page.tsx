@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, UserPlus, CheckCircle, Eye, EyeOff } from "lucide-react";
 import { useUser } from "@/hook/useUser"; // Ajusta la ruta según tu proyecto
+import { PageHeader, btnSubtle, cardClass } from "@/app/components/admin/ui";
 
 export default function CreateUserPage() {
   const router = useRouter();
@@ -104,21 +105,20 @@ export default function CreateUserPage() {
   };
 
   return (
-    <main className="max-w-4xl mx-auto p-4 sm:p-6">
-      {/* Header con Volver centrado */}
-      <div className="relative flex items-center justify-center mb-6">
-        <button
-          type="button"
-          onClick={() => router.back()}
-          className="absolute left-0 inline-flex hover:cursor-pointer items-center gap-2 text-slate-600 hover:text-slate-800 transition-colors"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          <span className="text-sm font-medium">Volver</span>
-        </button>
-        <h1 className="text-2xl font-thin text-slate-800">Crear usuario</h1>
-      </div>
+    <div className="mx-auto flex min-h-screen w-full max-w-4xl flex-col gap-6 p-5 lg:p-8">
+      <PageHeader
+        icon={UserPlus}
+        title="Crear usuario"
+        subtitle="Registra un nuevo empleado para tu empresa"
+        actions={
+          <button type="button" onClick={() => router.back()} className={btnSubtle}>
+            <ArrowLeft className="h-4 w-4" />
+            Volver
+          </button>
+        }
+      />
 
-      <div className="bg-white rounded-xl border border-slate-200 shadow-sm">
+      <div className={cardClass}>
         <div className="p-6">
           {/* Mensajes de error */}
           {error && (
@@ -132,7 +132,7 @@ export default function CreateUserPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Nombre */}
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">
+                <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-slate-500">
                   Nombre <span className="text-red-500">*</span>
                 </label>
                 <input
@@ -148,7 +148,7 @@ export default function CreateUserPage() {
 
               {/* Apellido */}
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">
+                <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-slate-500">
                   Apellido <span className="text-red-500">*</span>
                 </label>
                 <input
@@ -165,7 +165,7 @@ export default function CreateUserPage() {
 
             {/* Email - ocupa todo el ancho */}
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-2">
+              <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-slate-500">
                 Email <span className="text-red-500">*</span>
               </label>
               <input
@@ -181,7 +181,7 @@ export default function CreateUserPage() {
 
             {/* Contraseña - ocupa todo el ancho con botón de visibilidad */}
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-2">
+              <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-slate-500">
                 Contraseña <span className="text-red-500">*</span>
               </label>
               <div className="relative">
@@ -248,9 +248,9 @@ export default function CreateUserPage() {
                   <CheckCircle className="w-8 h-8 text-emerald-600" />
                 </div>
 
-                <h3 className="text-xl font-semibold text-gray-800 mb-2">¡Usuario creado!</h3>
-                <p className="text-sm text-gray-500 mb-6">
-                  <span className="font-medium text-gray-700">¿Desea registrar otro usuario?</span>
+                <h3 className="text-xl font-semibold text-slate-800 mb-2">¡Usuario creado!</h3>
+                <p className="text-sm text-slate-500 mb-6">
+                  <span className="font-medium text-slate-700">¿Desea registrar otro usuario?</span>
                 </p>
               </div>
 
@@ -258,7 +258,7 @@ export default function CreateUserPage() {
                 <button
                   type="button"
                   onClick={handleGoToUsers}
-                  className="flex-1 py-2.5 border border-slate-400 rounded-xl bg-gray-100 text-gray-700 font-semibold text-sm hover:bg-gray-200 transition-colors hover:cursor-pointer"
+                  className="flex-1 py-2.5 border border-slate-400 rounded-xl bg-slate-100 text-slate-700 font-semibold text-sm hover:bg-slate-200 transition-colors hover:cursor-pointer"
                 >
                   No
                 </button>
@@ -274,6 +274,6 @@ export default function CreateUserPage() {
           </div>
         </div>
       )}
-    </main>
+    </div>
   );
 }

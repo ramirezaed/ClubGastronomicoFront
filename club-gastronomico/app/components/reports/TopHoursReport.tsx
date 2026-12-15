@@ -37,8 +37,8 @@ export function TopHoursReport({ topHours, onSearch, today }: TopHoursReportProp
       {/* Filtros de búsqueda */}
       <div className="flex flex-wrap items-center gap-4 mb-6">
         <div className="flex items-center gap-2">
-          <div className="p-2 bg-purple-50 rounded-xl">
-            <Calendar className="w-4 h-4 text-purple-600" />
+          <div className="p-2 bg-blue-50 rounded-xl">
+            <Calendar className="w-4 h-4 text-blue-600" />
           </div>
           <span className="text-sm text-slate-600">Desde:</span>
           <input
@@ -46,7 +46,7 @@ export function TopHoursReport({ topHours, onSearch, today }: TopHoursReportProp
             value={dateFrom}
             max={today}
             onChange={(e) => setDateFrom(e.target.value)}
-            className="px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent bg-slate-50"
+            className="px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-slate-50"
           />
         </div>
         <div className="flex items-center gap-2">
@@ -56,12 +56,12 @@ export function TopHoursReport({ topHours, onSearch, today }: TopHoursReportProp
             value={dateTo}
             max={today}
             onChange={(e) => setDateTo(e.target.value)}
-            className="px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent bg-slate-50"
+            className="px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-slate-50"
           />
         </div>
         <button
           onClick={handleSearch}
-          className="px-4 py-2 bg-purple-600 text-white rounded-lg text-sm font-medium hover:bg-purple-700 transition-colors flex items-center gap-1"
+          className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:cursor-pointer hover:bg-blue-700 transition-colors flex items-center gap-1"
         >
           <Search className="w-4 h-4" />
           Buscar
@@ -71,13 +71,13 @@ export function TopHoursReport({ topHours, onSearch, today }: TopHoursReportProp
       {/* Estadísticas resumen */}
       {topHours && topHours.top_hours.length > 0 && (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-          <div className="bg-linear-to-br from-purple-50 to-purple-100 rounded-xl p-4 border border-purple-200">
+          <div className="bg-linear-to-br from-blue-50 to-blue-100 rounded-xl p-4 border border-blue-200">
             <div className="flex items-center gap-2 mb-1">
-              <Award className="w-4 h-4 text-purple-600" />
-              <span className="text-xs font-medium text-purple-700 uppercase tracking-wider">Hora Pico</span>
+              <Award className="w-4 h-4 text-blue-600" />
+              <span className="text-xs font-medium text-blue-700 uppercase tracking-wider">Hora Pico</span>
             </div>
-            <p className="text-lg font-bold text-purple-900">{topHour?.label || "N/A"}</p>
-            <p className="text-sm text-purple-700">{topHour?.total_orders || 0} pedidos</p>
+            <p className="text-lg font-bold text-blue-900">{topHour?.label || "N/A"}</p>
+            <p className="text-sm text-blue-700">{topHour?.total_orders || 0} pedidos</p>
           </div>
 
           <div className="bg-linear-to-br from-blue-50 to-blue-100 rounded-xl p-4 border border-blue-200">
@@ -138,12 +138,12 @@ export function TopHoursReport({ topHours, onSearch, today }: TopHoursReportProp
                   return (
                     <tr
                       key={index}
-                      className={`hover:bg-slate-50 transition-colors ${index === 0 ? "bg-purple-50/50" : ""}`}
+                      className={`hover:bg-slate-50 transition-colors ${index === 0 ? "bg-blue-50/50" : ""}`}
                     >
                       <td className="py-3 px-4">
                         <span
                           className={`font-semibold ${
-                            index === 0 ? "text-purple-600" : index === 1 ? "text-slate-600" : "text-slate-400"
+                            index === 0 ? "text-blue-600" : index === 1 ? "text-slate-600" : "text-slate-400"
                           }`}
                         >
                           #{index + 1}
@@ -156,7 +156,7 @@ export function TopHoursReport({ topHours, onSearch, today }: TopHoursReportProp
                         <span className="text-slate-600">{day}</span>
                       </td>
                       <td className="py-3 px-4 text-right">
-                        <span className={`font-bold ${index === 0 ? "text-purple-700" : "text-slate-700"}`}>
+                        <span className={`font-bold ${index === 0 ? "text-blue-700" : "text-slate-700"}`}>
                           {hour.total_orders}
                         </span>
                       </td>
@@ -169,7 +169,7 @@ export function TopHoursReport({ topHours, onSearch, today }: TopHoursReportProp
                   <td className="py-3 px-4" colSpan={3}>
                     <span className="font-medium text-slate-700">Total</span>
                   </td>
-                  <td className="py-3 px-4 text-right font-bold text-purple-700">{totalOrders}</td>
+                  <td className="py-3 px-4 text-right font-bold text-blue-700">{totalOrders}</td>
                 </tr>
               </tfoot>
             </table>

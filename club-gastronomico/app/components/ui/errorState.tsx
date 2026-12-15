@@ -11,6 +11,7 @@ interface ErrorStateProps {
   description?: string;
   retryText?: string;
   onRetry?: () => void;
+  theme?: "light" | "admin";
 }
 
 export function ErrorState({
@@ -20,7 +21,45 @@ export function ErrorState({
   description,
   retryText = "Reintentar",
   onRetry,
+  theme = "light",
 }: ErrorStateProps) {
+  if (theme === "admin") {
+    return (
+      <div className="flex min-h-[70vh] items-center justify-center p-6">
+        <div className="w-full max-w-md">
+          <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+            <div className="h-0.5 bg-red-500/70" />
+
+            <div className="p-8 text-center">
+              <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full border border-red-100 bg-red-50">
+                <AlertTriangle className="h-6 w-6 text-red-600" />
+              </div>
+
+              <h2 className="text-lg font-semibold text-slate-900">{title}</h2>
+              {subtitle && <p className="mt-1 text-sm text-slate-500">{subtitle}</p>}
+
+              {(message || description) && (
+                <div className="mt-5 rounded-lg border border-amber-200 bg-amber-50 p-4 text-left">
+                  {message && <p className="text-sm font-medium text-amber-800">{message}</p>}
+                  {description && <p className="mt-1 text-sm text-amber-700/80">{description}</p>}
+                </div>
+              )}
+
+              {onRetry && (
+                <button
+                  onClick={onRetry}
+                  className="mt-6 w-full rounded-lg bg-blue-600 py-2.5 text-sm font-medium text-white transition-colors hover:bg-blue-700 cursor-pointer"
+                >
+                  {retryText}
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <AuthBackground>
       <AuthCard icon={AlertTriangle} title={title} subtitle={subtitle}>

@@ -8,6 +8,7 @@ import { useOrder } from "@/hook/useOrder";
 import { getMenu } from "@/services/menu.service";
 import { MenuItem } from "@/types/menu.types";
 import { RegisterOrderItems } from "@/types/ordertypes";
+import { PageHeader, btnPrimary, btnSubtle, cardClass, inputClass, labelClass } from "@/app/components/admin/ui";
 
 type CartLine = { item: MenuItem; quantity: number };
 
@@ -131,121 +132,128 @@ export default function CreateOrderPage() {
   };
 
   return (
-    <main className="max-w-6xl mx-auto p-4 sm:p-6">
-      <div className="relative flex items-center justify-center mb-6">
-        <button
-          type="button"
-          onClick={() => router.back()}
-          className="absolute left-0 inline-flex hover:cursor-pointer items-center gap-2 text-slate-600 hover:text-slate-800 transition-colors"
-        >
-          <ArrowLeft className="h-4 w-4" /> <span className="text-sm font-medium">Volver</span>
-        </button>
-        <h1 className="text-2xl font-bold text-slate-800">Registrar pedido</h1>
-      </div>
+    <div className="mx-auto flex min-h-screen w-full hover:cursor-pointer max-w-6xl flex-col gap-6 p-5 lg:p-8">
+      <PageHeader
+        icon={ShoppingCart}
+        title="Registrar pedido"
+        subtitle="Selecciona productos y completa los datos del cliente"
+        actions={
+          <button type="button" onClick={() => router.back()} className={btnSubtle}>
+            <ArrowLeft className="h-4 w-4 " />
+            Volver
+          </button>
+        }
+      />
 
-      <div className="grid grid-cols-1 xl:grid-cols-[1fr_360px] gap-6">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1fr_360px]">
         <div className="space-y-6">
           {/* Datos del cliente */}
-          {/* <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-6"> */}
+          <div className={`${cardClass} p-6`}>
+            <h2 className="mb-4 text-sm font-semibold text-slate-800">Datos del cliente</h2>
+            {error && (
+              <div className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-600">{error}</div>
+            )}
 
-          <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
-            <h2 className="text-lg font-semibold text-slate-800 mb-4">Datos del cliente</h2>
-            {error && <div className="mb-4 text-sm text-red-600 bg-red-50 p-3 rounded-lg">{error}</div>}
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">Nombre *</label>
+                <label className={labelClass}>
+                  Nombre <span className="text-red-500">*</span>
+                </label>
                 <input
                   type="text"
                   name="name"
                   value={customer.name}
                   onChange={handleCustomerChange}
-                  className="w-full px-4 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500/20"
+                  className={inputClass}
                 />
               </div>
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">Teléfono *</label>
+                <label className={labelClass}>
+                  Teléfono <span className="text-red-500">*</span>
+                </label>
                 <input
                   type="text"
                   name="phone"
                   value={customer.phone}
                   onChange={handleCustomerChange}
-                  className="w-full px-4 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500/20"
+                  className={inputClass}
                 />
               </div>
               <div className="md:col-span-2">
-                <label className="block text-sm font-semibold text-gray-700 mb-2">Dirección *</label>
+                <label className={labelClass}>
+                  Dirección <span className="text-red-500">*</span>
+                </label>
                 <input
                   type="text"
                   name="address"
                   value={customer.address}
                   onChange={handleCustomerChange}
-                  className="w-full px-4 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500/20"
+                  className={inputClass}
                 />
               </div>
             </div>
           </div>
 
           {/* Productos */}
-          <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-6 space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className={`${cardClass} space-y-4 p-6`}>
+            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
               <div className="flex items-center gap-3">
-                <h2 className="text-lg font-semibold text-slate-800 shrink-0">Menú</h2>
+                <h2 className="shrink-0 text-sm font-semibold text-slate-800">Menú</h2>
                 <button
                   onClick={loadProducts}
                   title="Recargar"
-                  className="text-slate-400 hover:text-blue-600 transition-colors"
+                  className="text-slate-400 transition-colors hover:text-blue-600"
                 >
                   <RefreshCw className={`h-4 w-4 ${cargando ? "animate-spin" : ""}`} />
                 </button>
               </div>
 
               <div className="relative w-full sm:max-w-xs">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                 <input
                   type="text"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Buscar producto..."
-                  className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
+                  className={`${inputClass} pl-10`}
                 />
               </div>
             </div>
 
-            {cargando && <div className="text-center py-6 text-slate-500 text-sm">Cargando menú...</div>}
+            {cargando && <div className="py-6 text-center text-sm text-slate-500">Cargando menú...</div>}
 
             {!cargando && filtered.length === 0 && (
-              <div className="text-center py-6 text-slate-400 text-sm">No hay productos disponibles.</div>
+              <div className="py-6 text-center text-sm text-slate-400">No hay productos disponibles.</div>
             )}
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {!cargando &&
                 filtered.map((item) => {
                   const inCart = cart.find((l) => l.item.id === item.id);
                   return (
                     <div
                       key={item.id}
-                      className="flex items-center gap-3 p-3 rounded-lg border border-slate-200 hover:border-slate-300 transition-colors"
+                      className="flex items-center gap-3 rounded-lg border border-slate-200 p-3 transition-colors hover:border-slate-300"
                     >
                       {item.image_url && (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
                           src={item.image_url}
                           alt={item.name}
-                          className="w-12 h-12 object-cover rounded-lg shrink-0"
+                          className="h-12 w-12 shrink-0 rounded-lg object-cover"
                         />
                       )}
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-semibold text-slate-800 truncate">{item.name}</p>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-semibold text-slate-800">{item.name}</p>
 
-                        <p className="text-xs text-slate-500 truncate">
+                        <p className="truncate text-xs text-slate-500">
                           {item.category?.name} · ${item.price} · stock {item.stock}
                         </p>
                       </div>
                       <button
                         type="button"
                         onClick={() => addToCart(item)}
-                        className="shrink-0 inline-flex items-center gap-1 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                        className="inline-flex shrink-0 items-center gap-1 rounded-lg hover:cursor-pointer bg-blue-600 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
                         disabled={!!inCart && inCart.quantity >= item.stock}
                       >
                         <Plus className="h-3 w-3" /> {inCart ? `${inCart.quantity}` : "Agregar"}
@@ -258,26 +266,26 @@ export default function CreateOrderPage() {
         </div>
 
         {/* Carrito */}
-        <aside className="bg-white rounded-xl border border-slate-200 shadow-sm h-fit lg:sticky lg:top-6 p-6">
-          <div className="flex items-center gap-2 mb-4">
-            <ShoppingCart className="h-5 w-5 text-slate-700" />
-            <h2 className="text-lg font-semibold text-slate-800">Pedido</h2>
+        <aside className={`${cardClass} h-fit p-6 lg:sticky lg:top-6`}>
+          <div className="mb-4 flex items-center gap-2">
+            <ShoppingCart className="h-5 w-5 text-blue-600" />
+            <h2 className="text-sm font-semibold text-slate-800">Pedido</h2>
           </div>
 
           {cart.length === 0 ? (
-            <p className="text-sm text-slate-400 text-center py-4">Sin productos aún</p>
+            <p className="py-4 text-center text-sm text-slate-400">Sin productos aún</p>
           ) : (
-            <ul className="space-y-3 mb-4">
+            <ul className="mb-4 space-y-3">
               {cart.map((l) => (
-                <li key={l.item.id} className="space-y-1.5 pb-3 border-b border-slate-100 last:border-0">
+                <li key={l.item.id} className="space-y-1.5 border-b border-slate-100 pb-3 last:border-0">
                   <div className="flex justify-between gap-2">
-                    <span className="text-sm font-semibold text-slate-800 truncate">{l.item.name}</span>
+                    <span className="truncate text-sm font-semibold text-slate-800">{l.item.name}</span>
                     <button onClick={() => removeLine(l.item.id)} className="text-slate-400 hover:text-red-500">
                       <Trash2 className="h-4 w-4" />
                     </button>
                   </div>
                   <div className="flex items-center justify-between">
-                    <div className="inline-flex items-center gap-1 border border-slate-300 rounded-lg">
+                    <div className="inline-flex items-center gap-1 rounded-lg border border-slate-300">
                       <button
                         onClick={() => changeQty(l.item.id, -1)}
                         disabled={l.quantity <= 1}
@@ -304,15 +312,15 @@ export default function CreateOrderPage() {
             </ul>
           )}
 
-          <div className="flex justify-between items-center pt-3 border-t border-slate-200 mb-4">
-            <span className="text-sm font-semibold">Total</span>
-            <span className="text-lg font-bold">${total.toLocaleString("es-AR")}</span>
+          <div className="mb-4 flex items-center justify-between border-t border-slate-200 pt-3">
+            <span className="text-sm font-semibold text-slate-700">Total</span>
+            <span className="text-lg font-bold text-slate-900">${total.toLocaleString("es-AR")}</span>
           </div>
 
           <button
             onClick={(e) => handleSubmit(e as unknown as React.FormEvent<HTMLFormElement>)}
             disabled={orderLoading || cart.length === 0}
-            className="w-full rounded-lg bg-blue-600 px-6 py-2.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+            className={`${btnPrimary} w-full`}
           >
             {orderLoading ? "Registrando..." : "Registrar pedido"}
           </button>
@@ -321,36 +329,30 @@ export default function CreateOrderPage() {
 
       {/* Modal de éxito */}
       {showSuccessModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-          <div className="w-full max-w-md mx-4 bg-white rounded-2xl shadow-xl overflow-hidden p-6 text-center">
-            <div className="w-16 h-16 mx-auto rounded-full bg-emerald-100 flex items-center justify-center mb-4">
-              <CheckCircle className="w-8 h-8 text-emerald-600" />
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-md overflow-hidden rounded-xl border border-slate-200 bg-white p-6 text-center shadow-xl">
+            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100">
+              <CheckCircle className="h-8 w-8 text-emerald-600" />
             </div>
-            <h3 className="text-xl font-semibold text-gray-800 mb-2">¡Pedido registrado!</h3>
-            <p className="text-sm text-gray-500 mb-6">
+            <h3 className="mb-2 text-lg font-semibold text-slate-900">¡Pedido registrado!</h3>
+            <p className="mb-6 text-sm text-slate-500">
               {createdOrderNumber && (
                 <>
-                  Número de pedido: <span className="font-bold text-gray-700">#{createdOrderNumber}</span>
+                  Número de pedido: <span className="font-bold text-slate-700">#{createdOrderNumber}</span>
                 </>
               )}
             </p>
             <div className="flex gap-3">
-              <button
-                onClick={() => router.push("/orders")}
-                className="flex-1 py-2.5 border border-slate-400 rounded-xl bg-gray-100 font-semibold text-sm hover:bg-gray-200"
-              >
+              <button onClick={() => router.push("/orders")} className={`${btnSubtle} flex-1`}>
                 Ir a pedidos
               </button>
-              <button
-                onClick={handleCreateAnother}
-                className="flex-1 py-2.5 rounded-xl bg-blue-600 text-white font-semibold text-sm hover:bg-blue-700"
-              >
+              <button onClick={handleCreateAnother} className={`${btnPrimary} flex-1`}>
                 Crear otro
               </button>
             </div>
           </div>
         </div>
       )}
-    </main>
+    </div>
   );
 }

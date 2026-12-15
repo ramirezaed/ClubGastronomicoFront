@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { useUser } from "@/hook/useUser";
-import { CheckCircle, XCircle, User as UserIcon, Mail, Building2 } from "lucide-react";
+import { Mail, Building2, User as UserIcon } from "lucide-react";
 import { StatusToggle } from "@/app/components/ui/togleStatus";
 import { useRouter } from "next/navigation";
 import { DeleteButton } from "@/app/components/ui/DeleteButton";
@@ -11,6 +11,15 @@ import Modal from "@/app/components/ui/Modal";
 import { ErrorState } from "@/app/components/ui/errorState";
 import { LoadingState } from "@/app/components/ui/loandigstate";
 import { useRoles } from "@/hook/useRoles";
+import {
+  Badge,
+  PageHeader,
+  RoleBadge,
+  btnPrimary,
+  btnSubtle,
+  cardClass,
+  inputClass,
+} from "@/app/components/admin/ui";
 
 export default function UserDetailPage() {
   const router = useRouter();
@@ -68,16 +77,6 @@ export default function UserDetailPage() {
     router.push("/users");
   };
 
-  //  Badges para roles
-  const getRoleBadgeClass = (roleName: string) => {
-    const roleMap: Record<string, string> = {
-      SuperAdmin: "bg-purple-100 text-purple-700",
-      owner: "bg-blue-100 text-blue-700",
-      employee: "bg-green-100 text-green-700",
-    };
-    return roleMap[roleName] || "bg-gray-100 text-gray-700";
-  };
-
   //  Cambiar rol
   const handleChangeRole = async () => {
     if (!user) return;
@@ -91,203 +90,130 @@ export default function UserDetailPage() {
 
   // Estados de carga y error
   if (loading) {
-    return <LoadingState title="Cargando datos del usuario" description="Espere un momento por favor" />;
+    return (
+      <LoadingState
+        theme="admin"
+        title="Cargando datos del usuario"
+        description="Espere un momento por favor"
+      />
+    );
   }
 
   if (error) {
-    return <ErrorState title={error} onRetry={loadUser} />;
+    return <ErrorState theme="admin" title={error} onRetry={loadUser} />;
   }
 
   if (!user) {
     return (
-      <div className="min-h-screen bg-linear-to-br from-orange-50 to-amber-50 p-8">
-        <div className="max-w-4xl mx-auto">
-          <div className="bg-white/95 backdrop-blur-sm rounded-3xl shadow-2xl p-8 text-center">
-            <p className="text-gray-600">Usuario no encontrado.</p>
-          </div>
+      <div className="mx-auto flex min-h-[60vh] w-full max-w-4xl items-center justify-center p-5 lg:p-8">
+        <div className={`${cardClass} w-full p-8 text-center`}>
+          <p className="text-sm text-slate-500">Usuario no encontrado.</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="w-full min-h-screen bg-linear-to-r from-orange-100 via-orange-50 to-orange-100 flex flex-col overflow-hidden">
-      {/* Header con ícono y título */}
-      <div className="p-8 py-5">
-        <div className="flex items-center gap-2">
-          <div className="w-10 h-10 rounded-2xl bg-linear-to-r from-orange-500 to-orange-600 shadow-lg flex items-center justify-center shrink-0">
-            <UserIcon className="w-5 h-5 text-white" />
-          </div>
+    <div className="mx-auto flex min-h-screen w-full max-w-5xl flex-col gap-6 p-5 lg:p-8">
+      <PageHeader
+        icon={UserIcon}
+        title={`${user.name} ${user.lastname}`}
+        subtitle={user.email}
+        actions={
+          <>
+            <RoleBadge name={user.role.name} />
+            <Badge tone={user.is_active ? "emerald" : "red"}>{user.is_active ? "Activo" : "Inactivo"}</Badge>
+          </>
+        }
+      />
 
-          <div>
-            <h1 className="text-2xl md:text-3xl font-[Poppins] font-extrabold text-gray-800 flex items-center gap-3 flex-wrap">
-              {user.name} {user.lastname}
-              <span className={`px-3 py-1 rounded-full text-sm font-semibold ${getRoleBadgeClass(user.role.name)}`}>
-                {user.role.name}
-              </span>
-              <div className="flex items-center gap-1">
-                {user.is_active ? (
-                  <>
-                    <CheckCircle className="w-5 h-5 text-green-500" />
-                    <span className="text-sm font-medium text-green-600">Activo</span>
-                  </>
-                ) : (
-                  <>
-                    <XCircle className="w-5 h-5 text-red-500" />
-                    <span className="text-sm font-medium text-red-600">Inactivo</span>
-                  </>
-                )}
-              </div>
-            </h1>
+      {/* Información */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <section className={`${cardClass} p-5`}>
+          <h2 className="text-sm font-semibold text-slate-800">Información de contacto</h2>
+          <div className="mt-4">
+            <p className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-slate-500">
+              <Mail className="h-3.5 w-3.5" />
+              Email
+            </p>
+            <p className="mt-1.5 break-all text-sm font-medium text-slate-800">{user.email}</p>
           </div>
-        </div>
-      </div>
+        </section>
 
-      <div className="h-0.5 w-10/12 bg-linear-to-r from-orange-100 via-orange-500 to-orange-100 rounded-full mt-1 mx-auto mb-4" />
-
-      <div className="p-2 space-y-3 md:p-6">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Información de contacto */}
-          <div>
-            <h2 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-              <div className="w-1 h-6 rounded-full bg-linear-to-r from-orange-500 to-orange-600" />
-              Información de Contacto
-            </h2>
-            <div className="flex items-center gap-3 p-4 rounded-xl">
-              <Mail className="w-5 h-5 text-gray-400 shrink-0" />
-              <div>
-                <p className="text-xs text-gray-500 uppercase tracking-wide">Email</p>
-                <p className="text-gray-800 font-medium break-all">{user.email}</p>
-              </div>
-            </div>
+        <section className={`${cardClass} p-5`}>
+          <h2 className="text-sm font-semibold text-slate-800">Información de empresa</h2>
+          <div className="mt-4">
+            <p className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-slate-500">
+              <Building2 className="h-3.5 w-3.5" />
+              Empresa
+            </p>
+            <p className="mt-1.5 text-sm font-medium text-slate-800">
+              {user.company?.name ?? "Sin empresa asignada"}
+            </p>
           </div>
-
-          {/* Información de empresa */}
-          <div>
-            <h2 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-              <div className="w-1 h-6 rounded-full bg-linear-to-r from-orange-500 to-orange-600" />
-              Información de Empresa
-            </h2>
-            <div className="space-y-3">
-              <div className="flex items-center gap-3 p-4 rounded-xl">
-                <Building2 className="w-5 h-5 text-gray-400 shrink-0" />
-                <div>
-                  <p className="text-xs text-gray-500 uppercase tracking-wide">Empresa</p>
-                  <p className="text-gray-800 font-medium">{user.company?.name ?? "Sin empresa asignada"}</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+        </section>
       </div>
 
       {/* Estado del usuario */}
-      <div className="rounded-2xl p-4 mx-4 md:mx-6">
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-          <div>
-            <h3 className="font-semibold text-gray-800">Estado del usuario</h3>
-            <p className="text-sm text-gray-500 mt-1">Activa o desactiva el acceso de este usuario al sistema.</p>
-          </div>
-          <StatusToggle isActive={user.is_active} loading={updating} onToggle={handleToggleStatus} />
+      <section className={`${cardClass} flex flex-col gap-4 p-5 md:flex-row md:items-center md:justify-between`}>
+        <div>
+          <h3 className="text-sm font-semibold text-slate-800">Estado de la cuenta</h3>
+          <p className="mt-1 text-sm text-slate-500">Activa o desactiva el acceso de este usuario al sistema.</p>
         </div>
-      </div>
+        <StatusToggle isActive={user.is_active} loading={updating} onToggle={handleToggleStatus} />
+      </section>
 
       {/* Rol del usuario */}
-      <div className="rounded-2xl p-4 mx-4 md:mx-6 mt-0.5">
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-          <div>
-            <h3 className="font-semibold text-gray-800 text-lg">Rol del usuario</h3>
-            <p className="text-sm text-gray-500 mt-1">Selecciona un nuevo rol para este usuario.</p>
-          </div>
-
-          <div className="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
-            <select
-              value={selectedRole}
-              onChange={(e) => setSelectedRole(e.target.value)}
-              className="
-                w-full
-                sm:min-w-70
-                lg:min-w-[320px]
-                px-4 py-3
-                rounded-xl
-                border-2 border-orange-200
-                bg-white
-                text-gray-700
-                font-medium
-                shadow-sm
-                focus:border-orange-500
-                focus:ring-4
-                focus:ring-orange-100
-                outline-none
-                transition-all
-                cursor-pointer
-              "
-            >
-              {roles.map((role) => (
-                <option key={role.id} value={role.id}>
-                  {role.name}
-                </option>
-              ))}
-            </select>
-
-            <button
-              onClick={handleChangeRole}
-              disabled={selectedRole === user.role.id}
-              className="
-                px-6 py-3
-                rounded-xl
-                bg-linear-to-r
-                from-orange-500
-                to-orange-600
-                text-white
-                font-medium
-                shadow-md
-                hover:scale-[1.02]
-                transition-all
-                disabled:opacity-50
-                disabled:cursor-not-allowed
-                whitespace-nowrap
-                cursor-pointer
-              "
-            >
-              Cambiar rol
-            </button>
-          </div>
+      <section className={`${cardClass} flex flex-col gap-4 p-5 lg:flex-row lg:items-center lg:justify-between`}>
+        <div>
+          <h3 className="text-sm font-semibold text-slate-800">Rol del usuario</h3>
+          <p className="mt-1 text-sm text-slate-500">Selecciona un nuevo rol para este usuario.</p>
         </div>
-      </div>
+
+        <div className="flex w-full flex-col gap-3 sm:flex-row lg:w-auto">
+          <select
+            value={selectedRole}
+            onChange={(e) => setSelectedRole(e.target.value)}
+            className={`${inputClass} sm:min-w-[260px]`}
+          >
+            {roles.map((role) => (
+              <option key={role.id} value={role.id}>
+                {role.name}
+              </option>
+            ))}
+          </select>
+
+          <button
+            onClick={handleChangeRole}
+            disabled={selectedRole === user.role.id}
+            className={`${btnPrimary} whitespace-nowrap`}
+          >
+            Cambiar rol
+          </button>
+        </div>
+      </section>
 
       {/* Botones */}
-      <div className="px-4 md:px-8 py-4 md:py-6 mt-4">
-        <div className="h-0.5 w-10/12 bg-linear-to-r from-orange-100 via-orange-500 to-orange-100 rounded-full mt-16 mb-4 mx-auto" />
+      <div className="flex flex-col gap-3 border-t border-slate-200 pt-6 sm:flex-row sm:justify-end">
+        <button onClick={() => router.back()} className={`${btnSubtle} order-2 sm:order-1`}>
+          Volver
+        </button>
 
-        <div className="mt-2 flex flex-col sm:flex-row sm:justify-center gap-3 sm:gap-6">
-          <button
-            onClick={() => router.back()}
-            className="
-              w-full sm:w-auto
-              px-6 py-2.5
-              rounded-xl
-              bg-linear-to-r
-              from-orange-500
-              to-orange-600
-              text-white
-              font-medium
-              shadow-md
-              hover:scale-[1.02]
-              transition-all
-              duration-200
-              cursor-pointer
-              order-2 sm:order-1
-            "
-          >
-            Volver
-          </button>
-
-          <DeleteButton loading={loading} itemName={`al usuario ${user.name}`} onDelete={handleDelete} />
-        </div>
+        <DeleteButton
+          theme="admin"
+          loading={loading}
+          itemName={`al usuario ${user.name}`}
+          onDelete={handleDelete}
+        />
       </div>
 
-      <Modal isOpen={modalOpen} onClose={handleCloseModal} title="¡Usuario Eliminado!" message={modalMessage} />
+      <Modal
+        theme="admin"
+        isOpen={modalOpen}
+        onClose={handleCloseModal}
+        title="¡Usuario Eliminado!"
+        message={modalMessage}
+      />
     </div>
   );
 }

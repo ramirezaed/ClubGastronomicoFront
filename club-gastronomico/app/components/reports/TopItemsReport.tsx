@@ -64,7 +64,7 @@ export function TopItemsReport({ topItems, onSearch, today }: TopItemsReportProp
             value={topFromDate}
             max={today}
             onChange={(e) => setTopFromDate(e.target.value)}
-            className="px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent bg-slate-50"
+            className="px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-slate-50"
           />
         </div>
         <div className="flex items-center gap-2">
@@ -74,12 +74,12 @@ export function TopItemsReport({ topItems, onSearch, today }: TopItemsReportProp
             value={topToDate}
             max={today}
             onChange={(e) => setTopToDate(e.target.value)}
-            className="px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent bg-slate-50"
+            className="px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-slate-50"
           />
         </div>
         <button
           onClick={handleSearch}
-          className="px-4 py-2 bg-amber-600 text-white rounded-lg text-sm font-medium hover:bg-amber-700 transition-colors flex items-center gap-1"
+          className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:cursor-pointer hover:bg-blue-700 transition-colors flex items-center gap-1"
         >
           <Search className="w-4 h-4" />
           Buscar
@@ -174,7 +174,7 @@ export function TopItemsReport({ topItems, onSearch, today }: TopItemsReportProp
             </div>
 
             <div className="mt-3 pt-2 border-t border-slate-200 flex justify-end">
-              <span className="text-sm font-medium text-amber-600">Total: ${totalAmount.toLocaleString("es-AR")}</span>
+              <span className="text-sm font-medium text-blue-700">Total: ${totalAmount.toLocaleString("es-AR")}</span>
             </div>
           </div>
         </div>

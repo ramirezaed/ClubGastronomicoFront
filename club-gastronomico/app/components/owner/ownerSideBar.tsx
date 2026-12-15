@@ -8,12 +8,12 @@ import {
   LogOut,
   Menu,
   X,
-  User as UserIcon,
   Building2,
   Tag,
-  Utensils,
+  UtensilsCrossed,
   ChevronDown,
   UserCircle,
+  BarChart3,
 } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { useAuth } from "@/hook/useAuth";
@@ -41,7 +41,7 @@ export function OwnerSideBar() {
   const menuItems = [
     {
       label: "Informes",
-      icon: Building2,
+      icon: BarChart3,
       href: "/dashboard",
       active: pathname === "/dashboard",
     },
@@ -49,135 +49,159 @@ export function OwnerSideBar() {
       label: "Personal",
       icon: Users,
       href: "/personal",
-      active: pathname === "/personal",
+      active: pathname === "/personal" || pathname?.startsWith("/personal/"),
     },
     {
-      label: "Menu",
-      icon: Utensils,
+      label: "Menú",
+      icon: UtensilsCrossed,
       href: "/menu",
-      active: pathname === "/menu",
+      active: pathname === "/menu" || pathname?.startsWith("/menu/"),
     },
     {
-      label: "Categorias",
+      label: "Categorías",
       icon: Tag,
       href: "/categorias",
-      active: pathname === "/categorias",
+      active: pathname === "/categorias" || pathname?.startsWith("/categorias/"),
     },
   ];
 
+  const displayName = session?.user.name || "Usuario";
+  const initials = displayName
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase())
+    .join("");
+
   return (
     <>
-      {/* Botón hamburguesa - solo visible en el celular */}
+      {/* Botón hamburguesa - solo visible en móvil */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="lg:hidden fixed top-4 right-4 z-50 p-2 rounded-xl bg-slate-800 shadow-lg shadow-black/30 border border-slate-700 hover:bg-slate-700 hover:scale-105 transition-all duration-200"
+        className="lg:hidden fixed top-4 right-4 z-50 rounded-lg border border-white/15 bg-[#16294A] p-2 text-white shadow-lg shadow-slate-900/25 transition-colors hover:bg-[#1E4E8C] cursor-pointer"
+        aria-label="Abrir menú"
       >
-        {isOpen ? <X className="w-6 h-6 text-slate-100" /> : <Menu className="w-6 h-6 text-slate-100" />}
+        {isOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
       </button>
 
-      {/* Overlay - solo en celular*/}
+      {/* Overlay - solo en móvil */}
       {isOpen && (
         <div
-          className="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-40 lg:hidden"
+          className="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-sm lg:hidden"
           onClick={() => setIsOpen(false)}
         />
       )}
 
       <aside
         className={`
-          fixed
-          top-0 left-0
-          h-screen
-          w-72 lg:w-64
-          bg-slate-900
-          border-r border-slate-700/70
-          z-40
+          fixed inset-y-0 left-0 z-40 flex w-72 lg:w-64 flex-col
+          bg-[#16294A] text-white
+          border-r border-[#0F1E38]
           transform transition-transform duration-300 ease-in-out
           ${isOpen ? "translate-x-0" : "-translate-x-full"}
           lg:translate-x-0
-          flex flex-col
-          shadow-xl shadow-black/40
         `}
       >
-        {/* HEADER DESPLEGABLE */}
-        <div className="relative shrink-0 border-b border-slate-700/70" ref={dropdownRef}>
-          <button
-            onClick={() => setIsProfileOpen(!isProfileOpen)}
-            className="w-full p-4 flex items-center gap-3 hover:bg-slate-800/80 transition-colors focus:outline-none"
-          >
-            <div className="w-10 h-10 rounded-2xl bg-linear-to-br from-sky-500 to-indigo-600 shadow-lg flex items-center justify-center shrink-0">
-              <UserIcon className="w-5 h-5 text-white" />
-            </div>
+        {/* Marca */}
+        <div className="flex h-16 shrink-0 items-center gap-3 border-b border-white/10 px-5">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#1E88E5]">
+            <UtensilsCrossed className="h-[18px] w-[18px] text-white" />
+          </div>
+          <div className="min-w-0">
+            <p className="truncate text-sm font-semibold leading-tight text-white">Club Gastronómico</p>
+            <p className="text-[11px] uppercase tracking-wider text-slate-400">Panel del negocio</p>
+          </div>
+        </div>
 
-            <div className="min-w-0 flex-1 text-left">
-              <p className="text-sm font-semibold text-slate-100 truncate">{session?.user.name || "Usuario"}</p>
-              <p className="text-xs text-slate-400 truncate">{session?.user.email || "correo@ejemplo.com"}</p>
-            </div>
+        {/* Navegación */}
+        <nav className="flex-1 overflow-y-auto px-3 py-5">
+          <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Gestión</p>
 
-            <ChevronDown
-              className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${isProfileOpen ? "rotate-180" : ""}`}
-            />
-          </button>
+          <div className="space-y-1">
+            {menuItems.map((item) => {
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setIsOpen(false)}
+                  className={`
+                    group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors
+                    ${
+                      item.active
+                        ? "bg-[#1E4E8C] font-medium text-white shadow-sm"
+                        : "text-slate-300 hover:bg-white/5 hover:text-white"
+                    }
+                  `}
+                >
+                  <Icon
+                    className={`h-[18px] w-[18px] shrink-0 ${
+                      item.active ? "text-white" : "text-slate-400 group-hover:text-white"
+                    }`}
+                  />
+                  <span>{item.label}</span>
+                  {item.active && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-white/90" />}
+                </Link>
+              );
+            })}
+          </div>
+        </nav>
 
-          {/* MENÚ FLOTANTE DESPLEGABLE */}
+        {/* Pie: usuario */}
+        <div className="relative shrink-0 border-t border-white/10 p-3" ref={dropdownRef}>
           {isProfileOpen && (
-            <div className="absolute top-full left-2 right-2 mt-1 bg-slate-800 border border-slate-700 rounded-xl shadow-lg shadow-black/50 overflow-hidden z-50 py-1">
+            <div className="absolute bottom-full left-3 right-3 mb-2 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg shadow-slate-900/10">
               <Link
                 href="/me"
                 onClick={() => {
                   setIsProfileOpen(false);
-                  setIsOpen(false); // Cierra el menú móvil si está abierto
+                  setIsOpen(false);
                 }}
-                className="flex items-center gap-2 px-4 py-2.5 text-sm text-slate-100 hover:bg-sky-500/20 hover:text-sky-200 transition-colors"
+                className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 transition-colors hover:bg-slate-50 hover:text-slate-900"
               >
-                <UserCircle className="w-4 h-4" />
-                Mi Perfil
+                <UserCircle className="h-4 w-4 text-slate-400" />
+                Mi perfil
               </Link>
 
-              <div className="h-px bg-slate-700 my-1 mx-2" />
+              <div className="h-px bg-slate-100" />
 
               <button
                 onClick={logout}
-                className="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-red-300 hover:cursor-pointer hover:bg-red-500/20 hover:text-red-200 transition-colors text-left"
+                className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left text-sm text-red-600 transition-colors hover:bg-red-50 cursor-pointer"
               >
-                <LogOut className="w-4 h-4" />
+                <LogOut className="h-4 w-4" />
                 Cerrar sesión
               </button>
             </div>
           )}
+
+          <button
+            onClick={() => setIsProfileOpen(!isProfileOpen)}
+            className="flex w-full items-center gap-3 rounded-lg p-2 text-left transition-colors hover:bg-white/5 focus:outline-none cursor-pointer"
+          >
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-white/10 text-xs font-semibold uppercase tracking-wide text-white">
+              {initials || "U"}
+            </div>
+
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-medium text-white">{displayName}</p>
+              <p className="truncate text-xs text-slate-400">{session?.user.email || "correo@ejemplo.com"}</p>
+            </div>
+
+            <ChevronDown
+              className={`h-4 w-4 shrink-0 text-slate-400 transition-transform duration-200 ${
+                isProfileOpen ? "rotate-180" : ""
+              }`}
+            />
+          </button>
         </div>
 
-        {/* Navegación Principal */}
-        <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
-          {menuItems.map((item) => {
-            const Icon = item.icon;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setIsOpen(false)}
-                className={`
-                  flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 
-                  ${
-                    item.active
-                      ? "bg-linear-to-r from-sky-500/25 to-indigo-500/25 text-sky-100 font-medium shadow-sm shadow-sky-900/30"
-                      : "text-slate-300 hover:bg-slate-800 hover:text-sky-200 hover:scale-[1.02] hover:shadow-md hover:shadow-sky-950/30"
-                  }
-                `}
-              >
-                <Icon className={`w-5 h-5 ${item.active ? "text-sky-300" : "text-slate-400"}`} />
-                <span>{item.label}</span>
-                {item.active && (
-                  <div className="ml-auto w-1 h-6 bg-linear-to-b from-sky-400 to-indigo-500 rounded-full" />
-                )}
-              </Link>
-            );
-          })}
-        </nav>
-
-        {/* Footer opcional (puedes dejar solo un pequeño espacio o info) */}
-        <div className="p-4 text-center">
-          <p className="text-xs text-slate-500">© Club Gastronómico</p>
+        {/* Detalle decorativo */}
+        <div className="shrink-0 border-t border-white/5 px-5 py-3">
+          <p className="flex items-center gap-1.5 text-[11px] text-slate-500">
+            <Building2 className="h-3 w-3" />
+            © Club Gastronómico
+          </p>
         </div>
       </aside>
     </>

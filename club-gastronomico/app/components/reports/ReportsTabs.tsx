@@ -18,8 +18,8 @@ export function ReportsTabs({ tabs, activeTab, onTabChange, children, className 
   return (
     <div className={`flex flex-col w-full ${className}`}>
       {/* Contenedor de los Tabs con Scroll Horizontal */}
-      <div className="border-b border-slate-200 w-full overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-none]">
-        <div className="flex min-w-max gap-6 -mb-px px-2">
+      <div className="border-b border-slate-200 w-full overflow-x-auto overflow-y-hidden [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-none]">
+        <div className="flex min-w-max gap-2.5 -mb-px px-2">
           {tabs.map((tab) => {
             const isActive = activeTab === tab.id;
             return (
@@ -27,10 +27,10 @@ export function ReportsTabs({ tabs, activeTab, onTabChange, children, className 
                 key={tab.id}
                 onClick={() => onTabChange(tab.id)}
                 className={`
-                  flex items-center gap-2 py-3 border-b-2 text-sm font-medium whitespace-nowrap transition-colors
+                  flex items-center gap-2 py-3 border-b-2 text-sm font-medium whitespace-nowrap hover:cursor-pointer transition-colors
                   ${
                     isActive
-                      ? "border-orange-500 text-orange-600"
+                      ? "border-blue-600 text-blue-700"
                       : "border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300"
                   }
                 `}

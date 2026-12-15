@@ -13,11 +13,11 @@ import {
   MapPin,
   Phone,
   Send,
-  Calendar,
   DollarSign,
   ShoppingBag,
 } from "lucide-react";
 import { LoadingState } from "@/app/components/ui/loandigstate";
+import { PageHeader, btnPrimary, btnSubtle, cardClass } from "@/app/components/admin/ui";
 
 // Colores por estado (mismos que el board, con más variedad de clases)
 const STATUS_STYLES: Record<
@@ -86,20 +86,23 @@ export default function OrderDetailPage() {
     });
 
   if (loading) {
-    return <LoadingState title="Cargando orden..." description="Espere un momento por favor" />;
+    return (
+      <LoadingState
+        theme="admin"
+        title="Cargando orden"
+        description="Espere un momento por favor"
+      />
+    );
   }
 
   if (error) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center p-4">
-        <div className="w-full max-w-md rounded-xl border border-red-200 bg-white p-6 text-center shadow-lg">
-          <XCircle className="mx-auto mb-3 h-10 w-10 text-red-500" />
-          <h3 className="mb-2 text-lg font-semibold text-slate-800">Error al cargar la orden</h3>
-          <p className="mb-4 text-sm text-slate-600">{error}</p>
-          <button
-            onClick={() => fetchById(id)}
-            className="rounded-lg bg-blue-600 px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700"
-          >
+        <div className="w-full max-w-md rounded-xl border border-red-200 bg-white p-8 text-center shadow-sm">
+          <XCircle className="mx-auto mb-4 h-12 w-12 text-red-500" />
+          <h3 className="mb-2 text-lg font-semibold text-slate-900">Error al cargar la orden</h3>
+          <p className="mb-6 text-sm text-slate-500">{error}</p>
+          <button onClick={() => fetchById(id)} className={btnPrimary}>
             Reintentar
           </button>
         </div>
@@ -109,13 +112,13 @@ export default function OrderDetailPage() {
 
   if (!order) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center">
-        <div className="text-center">
-          <Package className="mx-auto mb-3 h-10 w-10 text-slate-300" />
-          <p className="font-medium text-slate-500">Orden no encontrada</p>
+      <div className="flex min-h-[60vh] items-center justify-center p-4">
+        <div className={`${cardClass} w-full max-w-md p-8 text-center`}>
+          <Package className="mx-auto mb-3 h-12 w-12 text-slate-300" />
+          <p className="text-sm text-slate-500">Orden no encontrada</p>
           <Link
             href="/orders"
-            className="mt-3 inline-flex items-center gap-2 font-medium text-blue-600 hover:text-blue-700"
+            className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-blue-600 hover:text-blue-700"
           >
             <ArrowLeft className="h-4 w-4" />
             Volver a órdenes
@@ -130,45 +133,36 @@ export default function OrderDetailPage() {
   const subtotal = order.items.reduce((acc, item) => acc + item.quantity * item.unit_price, 0);
 
   return (
-    <main className="mx-auto max-w-4xl p-3 sm:p-4">
+    <div className="mx-auto flex min-h-screen w-full max-w-4xl flex-col gap-6 p-5 lg:p-8">
+      <PageHeader
+        icon={ShoppingBag}
+        title="Detalle de la orden"
+        subtitle={`Orden N° ${order.order_number} · ${formatDateTime(order.created_at)}`}
+        actions={
+          <span
+            className={`inline-flex items-center gap-2 self-start rounded-full border px-2.5 py-1 text-xs font-medium ${statusStyle.badge}`}
+          >
+            <span className={`h-2 w-2 rounded-full ${statusStyle.dot}`} />
+            {statusStyle.label}
+          </span>
+        }
+      />
+
       {/* Card principal con borde superior de color según estado */}
-      <div
-        className={`overflow-hidden rounded-xl border border-slate-200 ${statusStyle.accent} border-t-4 bg-white shadow-sm`}
-      >
-        <div className="p-4">
-          {/* Header */}
-          <div className="mb-4 flex flex-col justify-between gap-2 sm:flex-row sm:items-start">
-            <div className="flex-1">
-              <div className="mb-1 flex items-center gap-2 text-slate-500">
-                <span className="text-sm font-medium">Orden N° {order.order_number}</span>
-              </div>
-              <h1 className="text-xl font-bold text-slate-800">Detalle de la orden</h1>
-              <div className="mt-1 flex items-center gap-2 text-sm text-slate-500">
-                <Calendar className="h-4 w-4" />
-                <span>{formatDateTime(order.created_at)}</span>
-              </div>
-            </div>
-
-            <span
-              className={`inline-flex items-center gap-2 self-start rounded-full border px-2.5 py-1 text-xs font-medium ${statusStyle.badge}`}
-            >
-              <span className={`h-2 w-2 rounded-full ${statusStyle.dot}`} />
-              {statusStyle.label}
-            </span>
-          </div>
-
+      <div className={`${cardClass} overflow-hidden ${statusStyle.accent} border-t-4`}>
+        <div className="p-5">
           {/* Cliente */}
-          <div className={`mb-3 rounded-lg border ${statusStyle.cardBorder} bg-white p-3 shadow-sm`}>
+          <div className={`mb-4 rounded-lg border ${statusStyle.cardBorder} bg-white p-4 shadow-sm`}>
             <div
-              className={`mb-2 flex items-center gap-2 rounded-md -mx-1 -mt-1 px-3 py-1.5 ${statusStyle.sectionBg} border-b ${statusStyle.sectionBorder}`}
+              className={`-mx-1 -mt-1 mb-3 flex items-center gap-2 rounded-md border-b ${statusStyle.sectionBorder} ${statusStyle.sectionBg} px-3 py-1.5`}
             >
               <User className="h-4 w-4 text-slate-500" />
-              <p className="text-xs font-semibold uppercase tracking-wider text-slate-600">Cliente</p>
+              <p className="text-[11px] font-medium uppercase tracking-wider text-slate-600">Cliente</p>
             </div>
 
-            <p className="mb-2 text-base font-semibold text-slate-800">{order.customer?.name ?? "Sin nombre"}</p>
+            <p className="mb-3 text-base font-semibold text-slate-800">{order.customer?.name ?? "Sin nombre"}</p>
 
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <InfoBlock
                 icon={<MapPin className="h-4 w-4" />}
                 label="Dirección"
@@ -184,16 +178,16 @@ export default function OrderDetailPage() {
           </div>
 
           {/* Productos */}
-          <div className={`mb-3 overflow-hidden rounded-lg border ${statusStyle.cardBorder} bg-white shadow-sm`}>
+          <div className={`mb-4 overflow-hidden rounded-lg border ${statusStyle.cardBorder} bg-white shadow-sm`}>
             <div
-              className={`flex items-center gap-2 border-b ${statusStyle.sectionBorder} ${statusStyle.sectionBg} px-3 py-1.5`}
+              className={`flex items-center gap-2 border-b ${statusStyle.sectionBorder} ${statusStyle.sectionBg} px-4 py-2`}
             >
               <ShoppingBag className="h-4 w-4 text-slate-500" />
-              <p className="text-xs font-semibold uppercase tracking-wider text-slate-600">Productos</p>
+              <p className="text-[11px] font-medium uppercase tracking-wider text-slate-600">Productos</p>
             </div>
 
             {/* Encabezado de columnas */}
-            <div className="grid grid-cols-12 gap-3 border-b border-slate-100 bg-slate-50/60 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+            <div className="grid grid-cols-12 gap-3 border-b border-slate-100 bg-slate-50/60 px-4 py-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
               <span className="col-span-6">Producto</span>
               <span className="col-span-2 text-center">Cantidad</span>
               <span className="col-span-2 text-right">Precio</span>
@@ -204,7 +198,7 @@ export default function OrderDetailPage() {
               {order.items.map((item: OrderItem, i) => (
                 <li
                   key={i}
-                  className="grid grid-cols-12 items-center gap-3 px-3 py-1.5 transition-colors hover:bg-slate-50/70"
+                  className="grid grid-cols-12 items-center gap-3 px-4 py-2.5 transition-colors hover:bg-slate-50/70"
                 >
                   {/* Producto */}
                   <div className="col-span-6 min-w-0">
@@ -234,12 +228,12 @@ export default function OrderDetailPage() {
           </div>
 
           {/* Totales */}
-          <div className={`rounded-lg border ${statusStyle.cardBorder} bg-white p-3 shadow-sm`}>
+          <div className={`rounded-lg border ${statusStyle.cardBorder} bg-white p-4 shadow-sm`}>
             <div className="flex justify-between text-sm text-slate-600">
               <span>Subtotal</span>
               <span>{formatPrice(subtotal)}</span>
             </div>
-            <div className="mt-2 flex items-center justify-between border-t border-slate-200 pt-2">
+            <div className="mt-2 flex items-center justify-between border-t border-slate-200 pt-3">
               <div className="flex items-center gap-2">
                 <DollarSign className="h-4 w-4 text-emerald-600" />
                 <span className="text-sm font-medium text-slate-700">Total</span>
@@ -249,18 +243,15 @@ export default function OrderDetailPage() {
           </div>
 
           {/* Acciones */}
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4">
-            <Link
-              href="/orders"
-              className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 transition-colors hover:border-slate-400 hover:bg-slate-50"
-            >
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-6">
+            <Link href="/orders" className={btnSubtle}>
               <ArrowLeft className="h-4 w-4" />
               Volver
             </Link>
           </div>
         </div>
       </div>
-    </main>
+    </div>
   );
 }
 
@@ -269,7 +260,7 @@ function InfoBlock({ icon, label, value }: { icon: React.ReactNode; label: strin
     <div className="flex items-start gap-2">
       <span className="mt-0.5 shrink-0 text-slate-400">{icon}</span>
       <div className="min-w-0">
-        <p className="text-xs text-slate-500">{label}</p>
+        <p className="text-[11px] font-medium uppercase tracking-wider text-slate-500">{label}</p>
         <p className="truncate text-sm text-slate-700">{value}</p>
       </div>
     </div>

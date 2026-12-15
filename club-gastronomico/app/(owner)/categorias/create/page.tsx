@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Package, CheckCircle } from "lucide-react";
 import { useCreateCategory } from "@/hook/category/UseCreateCategory";
+import { PageHeader, btnSubtle, cardClass } from "@/app/components/admin/ui";
 
 export default function CreateCategoryPage() {
   const router = useRouter();
@@ -56,21 +57,20 @@ export default function CreateCategoryPage() {
   };
 
   return (
-    <main className="max-w-4xl mx-auto p-4 sm:p-6">
-      {/* Header con Volver centrado */}
-      <div className="relative flex items-center justify-center mb-6">
-        <button
-          type="button"
-          onClick={() => router.back()}
-          className="absolute left-0 inline-flex hover:cursor-pointer items-center gap-2 text-slate-600 hover:text-slate-800 transition-colors"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          <span className="text-sm font-medium">Volver</span>
-        </button>
-        <h1 className="text-2xl font-bold text-slate-800">Crear categoría</h1>
-      </div>
+    <div className="mx-auto flex min-h-screen w-full max-w-4xl flex-col gap-6 p-5 lg:p-8">
+      <PageHeader
+        icon={Package}
+        title="Crear categoría"
+        subtitle="Define un nombre para organizar los productos de tu carta"
+        actions={
+          <button type="button" onClick={() => router.back()} className={btnSubtle}>
+            <ArrowLeft className="h-4 w-4" />
+            Volver
+          </button>
+        }
+      />
 
-      <div className="bg-white rounded-xl border border-slate-200 shadow-sm">
+      <div className={cardClass}>
         <div className="p-6">
           {/* Mensajes de error */}
           {error && (
@@ -82,7 +82,7 @@ export default function CreateCategoryPage() {
           <form onSubmit={handleSubmit} className="space-y-4">
             {/* Nombre de la categoría */}
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-2">
+              <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-slate-500">
                 Nombre de la categoría <span className="text-red-500">*</span>
               </label>
               <input
@@ -138,11 +138,11 @@ export default function CreateCategoryPage() {
                   <CheckCircle className="w-8 h-8 text-emerald-600" />
                 </div>
 
-                <h3 className="text-xl font-semibold text-gray-800 mb-2">¡Categoría creada!</h3>
-                <p className="text-sm text-gray-500 mb-6">
-                  La categoría <span className="font-medium text-gray-700">{name}</span> ha sido creada exitosamente.
+                <h3 className="text-xl font-semibold text-slate-800 mb-2">¡Categoría creada!</h3>
+                <p className="text-sm text-slate-500 mb-6">
+                  La categoría <span className="font-medium text-slate-700">{name}</span> ha sido creada exitosamente.
                   <br />
-                  <span className="text-gray-400">¿Desea registrar otra categoría?</span>
+                  <span className="text-slate-400">¿Desea registrar otra categoría?</span>
                 </p>
               </div>
 
@@ -150,7 +150,7 @@ export default function CreateCategoryPage() {
                 <button
                   type="button"
                   onClick={handleGoToCategories}
-                  className="flex-1 py-2.5 border border-slate-400 rounded-xl bg-gray-100 text-gray-700 font-semibold text-sm hover:bg-gray-200 transition-colors hover:cursor-pointer"
+                  className="flex-1 py-2.5 border border-slate-400 rounded-xl bg-slate-100 text-slate-700 font-semibold text-sm hover:bg-slate-200 transition-colors hover:cursor-pointer"
                 >
                   No, ir a categorías
                 </button>
@@ -166,6 +166,6 @@ export default function CreateCategoryPage() {
           </div>
         </div>
       )}
-    </main>
+    </div>
   );
 }

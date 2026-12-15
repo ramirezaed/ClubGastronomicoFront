@@ -78,7 +78,7 @@ export function CancellationsAnalysisReport({ analysis, onSearch, today }: Cance
         </div>
         <button
           onClick={handleSearch}
-          className="px-4 py-2 bg-red-600 text-white rounded-lg text-sm font-medium hover:bg-red-700 transition-colors flex items-center gap-1"
+          className="px-4 py-2 bg-red-600 text-white rounded-lg text-sm font-medium hover:cursor-pointer hover:bg-red-700 transition-colors flex items-center gap-1"
         >
           <Search className="w-4 h-4" />
           Buscar
@@ -98,9 +98,9 @@ export function CancellationsAnalysisReport({ analysis, onSearch, today }: Cance
               <p className="text-sm text-red-700 font-medium">Total Cancelaciones</p>
               <p className="text-2xl font-bold text-red-900">{analysis.total_cancellations}</p>
             </div>
-            <div className="bg-linear-to-br from-orange-50 to-orange-100 rounded-xl p-4 border border-orange-200">
-              <p className="text-sm text-orange-700 font-medium">Tasa de Cancelación</p>
-              <p className="text-2xl font-bold text-orange-900">{analysis.cancellation_percentage}%</p>
+            <div className="bg-linear-to-br from-amber-50 to-amber-100 rounded-xl p-4 border border-amber-200">
+              <p className="text-sm text-amber-700 font-medium">Tasa de Cancelación</p>
+              <p className="text-2xl font-bold text-amber-900">{analysis.cancellation_percentage}%</p>
             </div>
           </div>
 

@@ -2,13 +2,14 @@
 
 import { memo, useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Eye, Plus, Ban } from "lucide-react";
+import { Eye, Plus, Ban, ClipboardList } from "lucide-react";
 import { useOrders } from "@/hook/useOrders";
 import { Order, OrderItem, ORDER_COLUMNS, OrderStatus, CancelOrderPayload } from "@/types/ordertypes";
 import { LoadingState } from "@/app/components/ui/loandigstate";
 import { ErrorState } from "@/app/components/ui/errorState";
 import { CancelOrderModal } from "@/app/components/ui/CancelOrderModal";
 import { useOrder } from "@/hook/useOrder";
+import { PageHeader, btnPrimary, btnSubtle } from "@/app/components/admin/ui";
 
 const COLUMN_STYLES: Record<OrderStatus, { header: string; dot: string; ring: string; cardBorder: string }> = {
   Pendiente: {
@@ -129,48 +130,59 @@ export default function OrdersPage() {
     [cancelarOrden, fetchOrders],
   );
 
-  if (loading) return <LoadingState title="Cargando Ordenes" description="Espere un momento por favor" />;
+  if (loading) {
+    return (
+      <LoadingState
+        theme="admin"
+        title="Cargando pedidos"
+        description="Espere un momento por favor"
+      />
+    );
+  }
 
-  if (error) return <ErrorState title={error} subtitle="Por favor intentelo mas tarde" onRetry={fetchOrders} />;
+  if (error) {
+    return (
+      <ErrorState
+        theme="admin"
+        title={error}
+        subtitle="Por favor inténtelo más tarde"
+        onRetry={fetchOrders}
+      />
+    );
+  }
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
-      {/* Header */}
-      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">Lista De Pedidos</h1>
-          <p className="mt-1 text-sm text-gray-500">Arrastra las órdenes para actualizar su estado.</p>
-        </div>
-        {/* Botón Nuevo pedido */}
-        <div className="w-full sm:w-auto">
-          <Link href="/orders/create">
-            <button className="w-full sm:w-auto border border-gray-300 hover:cursor-pointer px-5 py-1.5 bg-white text-indigo-950 rounded-xl hover:bg-indigo-10 transition-all duration-200 flex items-center justify-center gap-2 shadow-sm hover:shadow-md">
-              <Plus className="w-5 h-5" />
-              <span>Nuevo Pedido</span>
+    <div className="mx-auto flex min-h-screen w-full max-w-[1600px] flex-col gap-6 p-5 lg:p-8">
+      <PageHeader
+        icon={ClipboardList}
+        title="Pedidos"
+        subtitle="Arrastra las órdenes para actualizar su estado."
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <label htmlFor="date-filter" className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              Fecha
+            </label>
+            <input
+              id="date-filter"
+              type="date"
+              value={selectedDate}
+              onChange={(e) => setSelectedDate(e.target.value)}
+              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 shadow-sm outline-none transition-colors focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+            />
+            <button
+              type="button"
+              onClick={() => setSelectedDate(toDateInputValue(new Date()))}
+              className={btnSubtle}
+            >
+              Hoy
             </button>
-          </Link>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <label htmlFor="date-filter" className="text-sm font-medium text-gray-600">
-            Fecha:
-          </label>
-          <input
-            id="date-filter"
-            type="date"
-            value={selectedDate}
-            onChange={(e) => setSelectedDate(e.target.value)}
-            className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-700 shadow-sm focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-100"
-          />
-          <button
-            type="button"
-            onClick={() => setSelectedDate(toDateInputValue(new Date()))}
-            className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-600 shadow-sm transition-colors hover:bg-gray-50"
-          >
-            Hoy
-          </button>
-        </div>
-      </div>
+            <Link href="/orders/create" className={btnPrimary}>
+              <Plus className="h-4 w-4" />
+              Nuevo pedido
+            </Link>
+          </div>
+        }
+      />
 
       {/* Board */}
       <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
@@ -189,7 +201,7 @@ export default function OrdersPage() {
               }}
               onDragLeave={() => setDragOverColumn(null)}
               onDrop={(e) => handleDrop(e, column)}
-              className={`flex min-h-125 flex-col rounded-xl border border-gray-200 bg-white shadow-sm transition-all ${
+              className={`flex min-h-125 flex-col rounded-xl border border-slate-200 bg-white shadow-sm transition-all ${
                 isOver ? `ring-2 ${styles.ring} border-transparent` : ""
               }`}
             >
@@ -218,7 +230,7 @@ export default function OrdersPage() {
 
                 {columnOrders.length === 0 && (
                   <div className="flex flex-1 items-center justify-center">
-                    <p className="text-xs text-gray-400">Sin órdenes</p>
+                    <p className="text-xs text-slate-400">Sin órdenes</p>
                   </div>
                 )}
               </div>
@@ -272,37 +284,37 @@ const OrderCard = memo(function OrderCard({
       draggable={canDrag}
       onDragStart={canDrag ? () => onDragStart(order) : undefined}
       onDragEnd={canDrag ? onDragEnd : undefined}
-      className={`rounded-lg border border-l-4 border-gray-200 bg-white p-3 transition-all hover:shadow-sm ${
+      className={`rounded-lg border border-l-4 border-slate-200 bg-white p-3 transition-all hover:shadow-sm ${
         canDrag ? "cursor-grab active:cursor-grabbing" : "cursor-default"
       } ${borderClass} ${isDragging ? "opacity-40" : "opacity-100"}`}
     >
       <div className="mb-2 flex items-center justify-between">
-        <span className="text-xs font-semibold text-gray-500">#{order.order_number}</span>
-        <span className="text-xs text-gray-400">{time}</span>
+        <span className="text-xs font-semibold text-slate-500">#{order.order_number}</span>
+        <span className="text-xs text-slate-400">{time}</span>
       </div>
 
       {customer && (
-        <div className="mb-2 border-b border-gray-100 pb-2">
-          <p className="truncate text-sm font-medium text-gray-800">{customer.name ?? "Sin nombre"}</p>
-          {customer.phone && <p className="mt-0.5 text-xs text-gray-500">📞 {customer.phone}</p>}
+        <div className="mb-2 border-b border-slate-100 pb-2">
+          <p className="truncate text-sm font-medium text-slate-800">{customer.name ?? "Sin nombre"}</p>
+          {customer.phone && <p className="mt-0.5 text-xs text-slate-500">📞 {customer.phone}</p>}
         </div>
       )}
 
-      <ul className="mb-2 space-y-1 text-xs text-gray-600">
+      <ul className="mb-2 space-y-1 text-xs text-slate-600">
         {order.items.map((item: OrderItem, i) => (
           <li key={i} className="flex justify-between gap-2">
             <span className="truncate">
-              <span className="text-gray-400">{item.quantity}×</span> {item.items_name}
+              <span className="text-slate-400">{item.quantity}×</span> {item.items_name}
             </span>
-            <span className="shrink-0 text-gray-500">${(item.quantity * item.unit_price).toFixed(2)}</span>
+            <span className="shrink-0 text-slate-500">${(item.quantity * item.unit_price).toFixed(2)}</span>
           </li>
         ))}
       </ul>
 
-      <div className="flex items-center justify-between border-t border-gray-100 pt-2">
+      <div className="flex items-center justify-between border-t border-slate-100 pt-2">
         <div className="text-sm">
-          <span className="text-xs text-gray-500">Total </span>
-          <span className="font-bold text-gray-900">${total.toLocaleString()}</span>
+          <span className="text-xs text-slate-500">Total </span>
+          <span className="font-bold text-slate-900">${total.toLocaleString()}</span>
         </div>
 
         <div className="flex items-center gap-1">
@@ -310,7 +322,7 @@ const OrderCard = memo(function OrderCard({
             href={`/orders/${order.id}`}
             title="Ver detalles"
             onClick={(e) => e.stopPropagation()}
-            className="rounded-md p-1.5 text-gray-500 transition-colors hover:bg-blue-50 hover:text-blue-600"
+            className="rounded-md p-1.5 text-slate-500 transition-colors hover:bg-blue-50 hover:text-blue-600"
           >
             <Eye className="h-4 w-4" />
           </Link>
@@ -320,7 +332,7 @@ const OrderCard = memo(function OrderCard({
               type="button"
               onClick={() => onCancel(order)}
               title="Cancelar orden"
-              className="rounded-md p-1.5 text-gray-500 transition-colors hover:bg-amber-50 hover:text-amber-600"
+              className="rounded-md p-1.5 text-slate-500 transition-colors hover:bg-amber-50 hover:text-amber-600"
             >
               <Ban className="h-4 w-4" />
             </button>

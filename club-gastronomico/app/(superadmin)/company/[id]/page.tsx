@@ -8,6 +8,14 @@ import { usePlans } from "@/hook/usePlans";
 import { Building2, Home, Mail, Package } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import {
+  Badge,
+  PageHeader,
+  btnPrimary,
+  btnSubtle,
+  cardClass,
+  inputClass,
+} from "@/app/components/admin/ui";
 
 export default function CompanyDetailPage() {
   const params = useParams();
@@ -64,23 +72,28 @@ export default function CompanyDetailPage() {
   };
 
   if (loading) {
-    return <LoadingState title="Cargando datos de la empresa" description="Por favor espere un momento" />;
+    return (
+      <LoadingState
+        theme="admin"
+        title="Cargando datos de la empresa"
+        description="Por favor espere un momento"
+      />
+    );
   }
 
   if (error) {
-    return <ErrorState title={error} onRetry={() => fetchCompanyId(id)} />;
+    return (
+      <ErrorState theme="admin" title={error} onRetry={() => fetchCompanyId(id)} />
+    );
   }
 
   if (!company) {
     return (
-      <div className="w-full min-h-screen bg-linear-to-r from-orange-100 via-orange-50/20 to-orange-100 flex flex-col justify-center overflow-hidden">
-        <div className="p-8 text-center">
-          <Package className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-          <p className="text-gray-600 text-lg">Empresa no encontrada</p>
-          <button
-            onClick={() => router.back()}
-            className="mt-4 px-6 py-2.5 rounded-xl bg-linear-to-r from-orange-500 to-orange-600 text-white font-medium shadow-md cursor-pointer hover:scale-[1.02] transition-all duration-200"
-          >
+      <div className="mx-auto flex min-h-[60vh] w-full max-w-4xl items-center justify-center p-5 lg:p-8">
+        <div className={`${cardClass} w-full p-10 text-center`}>
+          <Package className="mx-auto mb-4 h-10 w-10 text-slate-400" />
+          <p className="text-sm text-slate-500">Empresa no encontrada</p>
+          <button onClick={() => router.back()} className={`${btnPrimary} mt-5`}>
             Volver
           </button>
         </div>
@@ -89,196 +102,122 @@ export default function CompanyDetailPage() {
   }
 
   return (
-    <div className="w-full min-h-screen bg-linear-to-r from-orange-100 via-orange-50 to-orange-100 flex flex-col overflow-hidden">
-      {/* Header con ícono y título */}
-      <div className="p-8 py-5">
-        <div className="flex items-center gap-2">
-          <div className="w-10 h-10 rounded-2xl bg-linear-to-r from-orange-500 to-orange-600 shadow-lg flex items-center justify-center shrink-0">
-            <Building2 className="w-5 h-5 text-white" />
-          </div>
+    <div className="mx-auto flex min-h-screen w-full max-w-5xl flex-col gap-6 p-5 lg:p-8">
+      <PageHeader
+        icon={Building2}
+        title={company.name}
+        subtitle="Detalle de la empresa y su suscripción"
+        actions={
+          <>
+            <Badge tone="blue">{company.subscription_plan?.name || "Sin plan"}</Badge>
+            <Badge tone={company.is_active ? "emerald" : "red"}>{company.is_active ? "Activo" : "Inactivo"}</Badge>
+          </>
+        }
+      />
 
-          <div>
-            <h1 className="text-2xl md:text-3xl font-[Poppins] font-extrabold text-gray-800 flex items-center gap-3 flex-wrap">
-              {company.name}
-              <span className={`px-3 py-1 rounded-full text-sm font-semibold bg-orange-100 text-orange-700`}>
-                {company.subscription_plan?.name || "Sin plan"}
-              </span>
-              <div className="flex items-center gap-1">
-                {company.is_active ? (
-                  <>
-                    <div className="w-2 h-2 rounded-full bg-green-500" />
-                    <span className="text-sm font-medium text-green-600">Activo</span>
-                  </>
-                ) : (
-                  <>
-                    <div className="w-2 h-2 rounded-full bg-red-500" />
-                    <span className="text-sm font-medium text-red-600">Inactivo</span>
-                  </>
-                )}
-              </div>
-            </h1>
-          </div>
-        </div>
-      </div>
+      {/* Información */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <section className={`${cardClass} p-5`}>
+          <h2 className="text-sm font-semibold text-slate-800">Información de contacto</h2>
 
-      <div className="h-0.5 w-10/12 bg-linear-to-r from-orange-100 via-orange-500 to-orange-100 rounded-full mt-1 mx-auto mb-4" />
+          <div className="mt-4 space-y-4">
+            <div>
+              <p className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-slate-500">
+                <Building2 className="h-3.5 w-3.5" />
+                Nombre
+              </p>
+              <p className="mt-1.5 break-all text-sm font-medium text-slate-800">{company.name}</p>
+            </div>
 
-      <div className="p-2 space-y-3 md:p-6">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Información de contacto */}
-          <div>
-            <h2 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-              <div className="w-1 h-6 rounded-full bg-linear-to-r from-orange-500 to-orange-600" />
-              Información de Contacto
-            </h2>
-            <div className="space-y-0.5">
-              <div className="flex items-center gap-3 p-4 rounded-xl">
-                <Building2 className="w-5 h-5 text-gray-400 shrink-0" />
-                <div>
-                  <p className="text-xs text-gray-500 uppercase tracking-wide">Nombre</p>
-                  <p className="text-gray-800 font-medium break-all">{company.name}</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-3 p-4 rounded-xl">
-                <Home className="w-5 h-5 text-gray-400 shrink-0" />
-                <div>
-                  <p className="text-xs text-gray-500 uppercase tracking-wide">Dirección</p>
-                  <p className="text-gray-800 font-medium break-all">{company.phone}</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-3 p-4 rounded-xl">
-                <Mail className="w-5 h-5 text-gray-400 shrink-0" />
-                <div>
-                  <p className="text-xs text-gray-500 uppercase tracking-wide">Email del Dueño</p>
-                  <p className="text-gray-800 font-medium break-all">{company.owner?.email || "No disponible"}</p>
-                </div>
-              </div>
+            <div>
+              <p className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-slate-500">
+                <Home className="h-3.5 w-3.5" />
+                Dirección
+              </p>
+              <p className="mt-1.5 break-all text-sm font-medium text-slate-800">{company.phone}</p>
+            </div>
+
+            <div>
+              <p className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-slate-500">
+                <Mail className="h-3.5 w-3.5" />
+                Email del dueño
+              </p>
+              <p className="mt-1.5 break-all text-sm font-medium text-slate-800">
+                {company.owner?.email || "No disponible"}
+              </p>
             </div>
           </div>
+        </section>
 
-          {/* Información de empresa */}
-          <div>
-            <h2 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-              <div className="w-1 h-6 rounded-full bg-linear-to-r from-orange-500 to-orange-600" />
-              Información de Suscripción
-            </h2>
-            <div className="space-y-0.5">
-              <div className="flex items-center gap-3 p-4 rounded-xl">
-                <div className="w-5 h-5 text-gray-400 shrink-0 flex items-center justify-center">
-                  <span className="text-lg">📋</span>
-                </div>
-                <div>
-                  <p className="text-xs text-gray-500 uppercase tracking-wide">Plan Actual</p>
-                  <p className="text-gray-800 font-medium">{company.subscription_plan?.name || "Sin plan"}</p>
-                </div>
-              </div>
-            </div>
+        <section className={`${cardClass} p-5`}>
+          <h2 className="text-sm font-semibold text-slate-800">Información de suscripción</h2>
+
+          <div className="mt-4">
+            <p className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-slate-500">
+              <Package className="h-3.5 w-3.5" />
+              Plan actual
+            </p>
+            <p className="mt-1.5 text-sm font-medium text-slate-800">
+              {company.subscription_plan?.name || "Sin plan"}
+            </p>
           </div>
-        </div>
+        </section>
       </div>
 
-      {/* Plan de suscripción - con selector y botón */}
-      <div className="rounded-2xl p-4 mx-4 md:mx-6">
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-          <div>
-            <h3 className="font-semibold text-gray-800">Plan de Suscripción</h3>
-            <p className="text-sm text-gray-500 mt-1">Cambia el plan de suscripción de esta empresa.</p>
-          </div>
-
-          <div className="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
-            <select
-              value={selectedPlan}
-              onChange={(e) => setSelectedPlan(e.target.value)}
-              className="
-                w-full
-                sm:min-w-70
-                lg:min-w-[320px]
-                px-4 py-3
-                rounded-xl
-                border-2 border-orange-200
-                bg-white
-                text-gray-700
-                font-medium
-                shadow-sm
-                focus:border-orange-500
-                focus:ring-4
-                focus:ring-orange-100
-                outline-none
-                transition-all
-                cursor-pointer
-              "
-            >
-              <option value="" disabled>
-                Seleccionar plan
-              </option>
-              {plans.map((plan) => (
-                <option key={plan.id} value={plan.id}>
-                  {plan.name} {plan.price ? `- $${plan.price}` : ""}
-                </option>
-              ))}
-            </select>
-
-            <button
-              onClick={handleChangePlan}
-              disabled={selectedPlan === company.subscription_plan?.id || !selectedPlan}
-              className="
-                px-6 py-3
-                rounded-xl
-                bg-linear-to-r
-                from-orange-500
-                to-orange-600
-                text-white
-                font-medium
-                shadow-md
-                hover:scale-[1.02]
-                transition-all
-                disabled:opacity-50
-                disabled:cursor-not-allowed
-                whitespace-nowrap
-                cursor-pointer
-              "
-            >
-              Cambiar plan
-            </button>
-          </div>
+      {/* Plan de suscripción */}
+      <section className={`${cardClass} flex flex-col gap-4 p-5 lg:flex-row lg:items-center lg:justify-between`}>
+        <div>
+          <h3 className="text-sm font-semibold text-slate-800">Plan de suscripción</h3>
+          <p className="mt-1 text-sm text-slate-500">Cambia el plan de suscripción de esta empresa.</p>
         </div>
-      </div>
 
-      {/* Línea divisoria */}
-      <div className="px-4 md:px-8 py-4 md:py-5 mt-3">
-        <div className="h-0.5 w-10/12 bg-linear-to-r from-orange-100 via-orange-500 to-orange-100 rounded-full mt-1 mb-4 mx-auto" />
-
-        {/* Botones */}
-        <div className="mt-2 flex flex-col sm:flex-row sm:justify-center gap-3 sm:gap-6">
-          <button
-            onClick={() => router.back()}
-            className="
-              w-full sm:w-auto
-              px-6 py-2.5
-              rounded-xl
-              bg-linear-to-r
-              from-orange-500
-              to-orange-600
-              text-white
-              font-medium
-              shadow-md
-              hover:scale-[1.02]
-              transition-all
-              duration-200
-              cursor-pointer
-              order-2 sm:order-1
-            "
+        <div className="flex w-full flex-col gap-3 sm:flex-row lg:w-auto">
+          <select
+            value={selectedPlan}
+            onChange={(e) => setSelectedPlan(e.target.value)}
+            className={`${inputClass} sm:min-w-[260px]`}
           >
-            Volver
-          </button>
+            <option value="" disabled>
+              Seleccionar plan
+            </option>
+            {plans.map((plan) => (
+              <option key={plan.id} value={plan.id}>
+                {plan.name} {plan.price ? `- $${plan.price}` : ""}
+              </option>
+            ))}
+          </select>
 
-          <div className="flex flex-col sm:flex-row sm:justify-center gap-3 sm:gap-6">
-            <DeleteButton loading={loading} itemName={`la empresa ${company.name}`} onDelete={handleDelete} />
-          </div>
+          <button
+            onClick={handleChangePlan}
+            disabled={selectedPlan === company.subscription_plan?.id || !selectedPlan}
+            className={`${btnPrimary} whitespace-nowrap`}
+          >
+            Cambiar plan
+          </button>
         </div>
+      </section>
+
+      {/* Botones */}
+      <div className="flex flex-col gap-3 border-t border-slate-200 pt-6 sm:flex-row sm:justify-end">
+        <button onClick={() => router.back()} className={`${btnSubtle} order-2 sm:order-1`}>
+          Volver
+        </button>
+
+        <DeleteButton
+          theme="admin"
+          loading={loading}
+          itemName={`la empresa ${company.name}`}
+          onDelete={handleDelete}
+        />
       </div>
 
-      <Modal isOpen={modalOpen} onClose={handleCloseModal} title="¡Compañía Eliminada!" message={modalMessage} />
+      <Modal
+        theme="admin"
+        isOpen={modalOpen}
+        onClose={handleCloseModal}
+        title="¡Compañía Eliminada!"
+        message={modalMessage}
+      />
     </div>
   );
 }

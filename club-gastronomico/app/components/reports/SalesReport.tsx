@@ -36,7 +36,7 @@ export function SalesReport({ dailySales, canceledSales, onSearch, today }: Sale
         </div>
         <button
           onClick={handleSearch}
-          className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors flex items-center gap-1"
+          className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:cursor-pointer hover:bg-blue-700 transition-colors flex items-center gap-1"
         >
           <Search className="w-4 h-4" />
           Buscar

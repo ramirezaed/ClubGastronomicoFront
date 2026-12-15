@@ -13,6 +13,7 @@ import { TopHoursReport } from "@/app/components/reports/TopHoursReport";
 import { CancellationsAnalysisReport } from "@/app/components/reports/CancelledAnalisys";
 import { EvolutionsMonths } from "@/app/components/reports/EvolutionsMonths";
 import { LoadingState } from "@/app/components/ui/loandigstate";
+import { PageHeader, cardClass } from "@/app/components/admin/ui";
 
 type TabId = "ventas" | "top" | "topandleast" | "horas" | "cancelaciones" | "evolucion";
 
@@ -151,12 +152,13 @@ export default function Reports() {
   };
 
   if (loadingPlan) {
-    return <LoadingState />;
+    return <LoadingState theme="admin" />;
   }
 
   if (errorPlan) {
     return (
       <ErrorState
+        theme="admin"
         title={errorPlan}
         subtitle="No se pudo obtener el plan de la empresa"
         onRetry={() => fetchMeCompany()}
@@ -167,6 +169,7 @@ export default function Reports() {
   if (error) {
     return (
       <ErrorState
+        theme="admin"
         title={error}
         subtitle="Por favor intentelo más tarde"
         onRetry={() => {
@@ -184,15 +187,17 @@ export default function Reports() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 p-4 sm:p-6 lg:p-8">
-      <div className="max-w-7xl mx-auto flex flex-col gap-6">
+    <div className="mx-auto flex min-h-screen w-full max-w-7xl flex-col gap-6 p-5 lg:p-8">
+      <PageHeader icon={BarChart3} title="Informes" subtitle="Analiza las ventas, productos y horarios de tu negocio" />
+
+      <div className="flex flex-col gap-6">
         <ReportsTabs
           tabs={tabs}
           activeTab={activeTab}
           onTabChange={(tabId) => setActiveTab(tabId as TabId)}
           className="w-full"
         >
-          <div className="bg-white border border-slate-200 shadow-sm rounded-xl p-4 sm:p-6 w-full">
+          <div className={`${cardClass} w-full p- sm:p-6`}>
             {activeTab === "ventas" && (
               <SalesReport
                 dailySales={dailySales}

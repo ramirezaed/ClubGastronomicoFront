@@ -2,11 +2,20 @@
 import { ErrorState } from "@/app/components/ui/errorState";
 import { LoadingState } from "@/app/components/ui/loandigstate";
 import { useCompanies } from "@/hook/useCompanies";
-import { Building2, CheckCircle, Eye, XCircle } from "lucide-react";
+import { Building2, Eye, Search } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import Pagination from "@/app/components/ui/pagination";
 import { getCompaniesParams } from "@/types/company.types";
+import {
+  Badge,
+  PageHeader,
+  StatusPill,
+  btnGhost,
+  inputClass,
+  tdClass,
+  thClass,
+} from "@/app/components/admin/ui";
 
 export default function CompanyPage() {
   const { companies, loading, pageLoading, error, pagination, goToPageCompanies, fetchCompanies, search } =
@@ -38,55 +47,57 @@ export default function CompanyPage() {
   }, [fetchCompanies, searchTerm]);
 
   if (loading) {
-    return <LoadingState title="Cargando lista de empresas" description="Espere un momento por favor" />;
+    return (
+      <LoadingState
+        theme="admin"
+        title="Cargando lista de empresas"
+        description="Espere un momento por favor"
+      />
+    );
   }
   if (error) {
-    return <ErrorState title={error} subtitle="Por favor intentelo mas tarde" onRetry={() => fetchCompanies} />;
+    return (
+      <ErrorState
+        theme="admin"
+        title={error}
+        subtitle="Por favor intentelo mas tarde"
+        onRetry={() => fetchCompanies}
+      />
+    );
   }
 
   return (
-    <div className="h-full flex flex-col bg-linear-to-r from-orange-100 via-orange-50 to-orange-100">
-      <div className="shrink-0 p-3.5 pb-4">
-        <div className="flex items-end justify-between">
-          {/* Título */}
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-linear-to-r from-orange-500 to-orange-600 shadow-lg flex items-center justify-center shrink-0">
-              <Building2 className="w-5 h-5 text-white" />
-            </div>
-
-            <div>
-              <h1 className="text-2xl font-[Poppins] font-extrabold text-gray-800">Empresas</h1>
-              <p className="text-gray-500 text-sm">Gestiona las empresas del sistema</p>
-            </div>
-          </div>
-
-          {/* Buscador */}
-          <div className="w-full max-w-sm">
-            <label className="block text-sm font-semibold text-gray-700 mb-2">Buscar</label>
+    <div className="flex h-screen flex-col gap-6 p-5 lg:p-8">
+      <PageHeader
+        icon={Building2}
+        title="Empresas"
+        subtitle="Gestiona las empresas registradas en la plataforma"
+        actions={
+          <div className="relative w-full sm:w-72">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Nombre de la empresa"
-              className="w-full px-4 py-2 rounded-xl border border-gray-200 bg-white text-gray-700 shadow-xs focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all outline-none"
+              placeholder="Buscar por nombre"
+              className={`${inputClass} pl-9`}
             />
           </div>
-        </div>
-      </div>
+        }
+      />
 
-      {/* 2. Sección de Tabla (Scrollable) */}
-      <div className="flex-1 min-h-0 overflow-hidden">
-        <div className="h-full overflow-y-auto overflow-x-auto">
-          <table className="w-full text-left border-collapse">
-            <thead>
-              {/* Encabezado con fondo naranja */}
-              <tr className="bg-linear-to-r from-orange-200 via-orange-200 to-orange-200 text-sm font-semibold text-gray-700 sticky top-0 z-10">
-                <th className="py-3.5 px-6">Nombre</th>
-                <th className="py-3.5 px-6">Direccion</th>
-                <th className="py-3.5 px-6">Plan</th>
-                <th className="py-3.5 px-6">Propietario</th>
-                <th className="py-3.5 px-6">Estado</th>
-                <th className="py-3.5 px-6 text-right">Acciones</th>
+      {/* Tabla */}
+      <div className="min-h-0 flex-1 overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <div className="h-full overflow-auto">
+          <table className="w-full min-w-[900px] border-collapse text-left">
+            <thead className="sticky top-0 z-10 bg-slate-50">
+              <tr className="border-b border-slate-200">
+                <th className={thClass}>Nombre</th>
+                <th className={thClass}>Dirección</th>
+                <th className={thClass}>Plan</th>
+                <th className={thClass}>Propietario</th>
+                <th className={thClass}>Estado</th>
+                <th className={`${thClass} text-right`}>Acciones</th>
               </tr>
             </thead>
 
@@ -94,50 +105,25 @@ export default function CompanyPage() {
               {companies.map((company) => (
                 <tr
                   key={company.id}
-                  className="bg-white odd:bg-orange-50/60 hover:bg-orange-100/80 transition-colors duration-150 cursor-pointer"
+                  className="border-b border-slate-100 transition-colors hover:bg-blue-50/40"
                 >
-                  {/* Nombre de la Empresa */}
-                  <td className="py-3.5 px-6">
-                    <span className="font-medium text-gray-800">{company.name}</span>
+                  <td className={`${tdClass} font-medium text-slate-800`}>{company.name}</td>
+
+                  <td className={tdClass}>{company.phone || "—"}</td>
+
+                  <td className={tdClass}>
+                    <Badge tone="blue">{company.subscription_plan?.name}</Badge>
                   </td>
 
-                  {/* Teléfono */}
-                  <td className="py-3.5 px-6 text-sm text-gray-600">{company.phone || "—"}</td>
+                  <td className={tdClass}>{company.owner?.email || "—"}</td>
 
-                  {/* Plan de Suscripción */}
-                  <td className="py-3.5 px-6">
-                    <span className="px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-700">
-                      {company.subscription_plan?.name}
-                    </span>
+                  <td className={tdClass}>
+                    <StatusPill active={company.is_active} />
                   </td>
 
-                  {/* Propietario */}
-                  <td className="py-3.5 px-6 text-sm text-gray-600">{company.owner?.email || "—"}</td>
-
-                  {/* Estado */}
-                  <td className="py-3.5 px-6">
-                    <div className="flex items-center gap-2">
-                      {company.is_active ? (
-                        <>
-                          <CheckCircle className="w-4 h-4 text-green-500" />
-                          <span className="text-sm font-medium text-green-600">Activo</span>
-                        </>
-                      ) : (
-                        <>
-                          <XCircle className="w-4 h-4 text-red-500" />
-                          <span className="text-sm font-medium text-red-600">Inactivo</span>
-                        </>
-                      )}
-                    </div>
-                  </td>
-
-                  {/* Acciones */}
-                  <td className="py-3.5 px-6 text-right">
-                    <Link
-                      href={`/company/${company.id}`}
-                      className="inline-flex items-center gap-2 px-3 py-1.5 bg-linear-to-r from-orange-500 to-orange-600 text-white text-sm font-medium rounded-lg shadow-xs hover:scale-[1.02] transition-all duration-200"
-                    >
-                      <Eye className="w-4 h-4" />
+                  <td className={`${tdClass} text-right`}>
+                    <Link href={`/company/${company.id}`} className={btnGhost}>
+                      <Eye className="w-3.5 h-3.5" />
                       Ver detalle
                     </Link>
                   </td>
@@ -148,15 +134,17 @@ export default function CompanyPage() {
 
           {/* Estado vacío */}
           {companies.length === 0 && (
-            <div className="text-center py-16 bg-white">
-              <p className="text-sm text-gray-400">No se encontraron empresas en el sistema.</p>
+            <div className="py-16 text-center">
+              <p className="text-sm text-slate-500">No se encontraron empresas en el sistema.</p>
             </div>
           )}
         </div>
       </div>
+
       {companies.length > 0 && (
-        <div className="shrink-0 flex flex-col sm:flex-row items-center justify-center gap-10 px-6 py-5.5 ">
+        <div className="shrink-0">
           <Pagination
+            theme="admin"
             currentPage={pagination.page}
             totalPages={pagination.totalPages}
             onPageChange={(page) => {

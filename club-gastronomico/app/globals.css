@@ -1,0 +1,57 @@
+/* app/globals.css */
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@keyframes loading-bar {
+  0% {
+    transform: scaleX(0);
+  }
+
+  80% {
+    transform: scaleX(1);
+  }
+
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+.animate-loading-bar {
+  animation: loading-bar 2s ease-in-out infinite;
+}
+
+/* Scrollbars claras del panel SuperAdmin */
+.admin-scroll {
+  color-scheme: light;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+.admin-scroll ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.admin-scroll ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.admin-scroll ::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+
+.admin-scroll ::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}

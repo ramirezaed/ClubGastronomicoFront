@@ -1,0 +1,344 @@
+"use client";
+
+import { memo, useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { Eye, Plus, Ban, ClipboardList } from "lucide-react";
+import { useOrders } from "@/hook/useOrders";
+import { Order, OrderItem, ORDER_COLUMNS, OrderStatus, CancelOrderPayload } from "@/types/ordertypes";
+import { LoadingState } from "@/app/components/ui/loandigstate";
+import { ErrorState } from "@/app/components/ui/errorState";
+import { CancelOrderModal } from "@/app/components/ui/CancelOrderModal";
+import { useOrder } from "@/hook/useOrder";
+import { PageHeader, btnPrimary, btnSubtle } from "@/app/components/admin/ui";
+
+const COLUMN_STYLES: Record<OrderStatus, { header: string; dot: string; ring: string; cardBorder: string }> = {
+  Pendiente: {
+    header: "bg-amber-50 text-amber-800 border-amber-200",
+    dot: "bg-amber-400",
+    ring: "ring-amber-300",
+    cardBorder: "border-l-amber-400",
+  },
+  "En Progreso": {
+    header: "bg-blue-50 text-blue-800 border-blue-200",
+    dot: "bg-blue-500",
+    ring: "ring-blue-300",
+    cardBorder: "border-l-blue-500",
+  },
+  Completo: {
+    header: "bg-emerald-50 text-emerald-800 border-emerald-200",
+    dot: "bg-emerald-500",
+    ring: "ring-emerald-300",
+    cardBorder: "border-l-emerald-500",
+  },
+};
+
+const CANCELLABLE_COLUMNS: OrderStatus[] = ["Pendiente", "En Progreso"];
+
+/* ---------------------------------- Helpers ---------------------------------- */
+
+const toDateInputValue = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+const isSameDay = (dateValue: Date | string, yyyyMmDd: string) => toDateInputValue(new Date(dateValue)) === yyyyMmDd;
+
+const buildEmptyBoard = (): Record<OrderStatus, Order[]> => ({
+  Pendiente: [],
+  "En Progreso": [],
+  Completo: [],
+});
+
+/* ---------------------------------- Página ---------------------------------- */
+
+export default function OrdersPage() {
+  const { orders, loading, error, fetchOrders } = useOrders();
+  const { cancelarOrden, changeStatusOrder } = useOrder();
+  const [draggedOrder, setDraggedOrder] = useState<Order | null>(null);
+  const [dragOverColumn, setDragOverColumn] = useState<OrderStatus | null>(null);
+  const [selectedDate, setSelectedDate] = useState(() => toDateInputValue(new Date()));
+  const [overrides, setOverrides] = useState<Record<string, OrderStatus>>({});
+  const [orderToCancel, setOrderToCancel] = useState<Order | null>(null);
+
+  useEffect(() => {
+    fetchOrders({ limit: 100 });
+
+    const interval = setInterval(() => {
+      fetchOrders({ limit: 100 }, false, true);
+    }, 5000);
+
+    return () => clearInterval(interval);
+  }, [fetchOrders]);
+
+  const board = useMemo<Record<OrderStatus, Order[]>>(() => {
+    const grouped = buildEmptyBoard();
+    for (const order of orders) {
+      if (!isSameDay(order.created_at, selectedDate)) continue;
+      const status = (overrides[order.id] ?? order.status) as OrderStatus;
+      grouped[status]?.push(order);
+    }
+    return grouped;
+  }, [orders, selectedDate, overrides]);
+
+  const handleDrop = useCallback(
+    async (e: React.DragEvent, target: OrderStatus) => {
+      e.preventDefault();
+      setDragOverColumn(null);
+      if (!draggedOrder) return;
+
+      const order = draggedOrder;
+      const from = (overrides[order.id] ?? order.status) as OrderStatus;
+
+      // Seguridad extra: si la orden viene de Completo, no se puede mover
+      if (from === "Completo") {
+        setDraggedOrder(null);
+        return;
+      }
+
+      const adjacent = Math.abs(ORDER_COLUMNS.indexOf(target) - ORDER_COLUMNS.indexOf(from)) === 1;
+
+      setDraggedOrder(null);
+      if (!adjacent || from === target) return;
+
+      setOverrides((prev) => ({ ...prev, [order.id]: target }));
+
+      const response = await changeStatusOrder(order.id, target);
+
+      if (!response) {
+        // Rollback si falla
+        setOverrides((prev) => {
+          const next = { ...prev };
+          delete next[order.id];
+          return next;
+        });
+      }
+    },
+    [draggedOrder, overrides, changeStatusOrder],
+  );
+
+  const handleDragEnd = useCallback(() => {
+    setDraggedOrder(null);
+    setDragOverColumn(null);
+  }, []);
+
+  const askCancel = useCallback((order: Order) => setOrderToCancel(order), []);
+
+  const confirmCancel = useCallback(
+    async (id: string, payload: CancelOrderPayload) => {
+      await cancelarOrden(id, payload);
+      setOrderToCancel(null);
+      await fetchOrders({ limit: 100 });
+    },
+    [cancelarOrden, fetchOrders],
+  );
+
+  if (loading) {
+    return (
+      <LoadingState
+        theme="admin"
+        title="Cargando pedidos"
+        description="Espere un momento por favor"
+      />
+    );
+  }
+
+  if (error) {
+    return (
+      <ErrorState
+        theme="admin"
+        title={error}
+        subtitle="Por favor inténtelo más tarde"
+        onRetry={fetchOrders}
+      />
+    );
+  }
+
+  return (
+    <div className="mx-auto flex min-h-screen w-full max-w-[1600px] flex-col gap-6 p-5 lg:p-8">
+      <PageHeader
+        icon={ClipboardList}
+        title="Pedidos"
+        subtitle="Arrastra las órdenes para actualizar su estado."
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <label htmlFor="date-filter" className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              Fecha
+            </label>
+            <input
+              id="date-filter"
+              type="date"
+              value={selectedDate}
+              onChange={(e) => setSelectedDate(e.target.value)}
+              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 shadow-sm outline-none transition-colors focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+            />
+            <button
+              type="button"
+              onClick={() => setSelectedDate(toDateInputValue(new Date()))}
+              className={btnSubtle}
+            >
+              Hoy
+            </button>
+            <Link href="/orders/create" className={btnPrimary}>
+              <Plus className="h-4 w-4" />
+              Nuevo pedido
+            </Link>
+          </div>
+        }
+      />
+
+      {/* Board */}
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+        {ORDER_COLUMNS.map((column) => {
+          const styles = COLUMN_STYLES[column];
+          const isOver = dragOverColumn === column;
+          const columnOrders = board[column];
+          const canCancel = CANCELLABLE_COLUMNS.includes(column);
+
+          return (
+            <div
+              key={column}
+              onDragOver={(e) => {
+                e.preventDefault();
+                setDragOverColumn(column);
+              }}
+              onDragLeave={() => setDragOverColumn(null)}
+              onDrop={(e) => handleDrop(e, column)}
+              className={`flex min-h-125 flex-col rounded-xl border border-slate-200 bg-white shadow-sm transition-all ${
+                isOver ? `ring-2 ${styles.ring} border-transparent` : ""
+              }`}
+            >
+              <div className={`flex items-center justify-between rounded-t-xl border-b px-4 py-3 ${styles.header}`}>
+                <div className="flex items-center gap-2">
+                  <span className={`h-2 w-2 rounded-full ${styles.dot}`} />
+                  <h2 className="text-sm font-semibold">{column}</h2>
+                </div>
+                <span className="rounded-full bg-white/70 px-2 py-0.5 text-xs font-medium">{columnOrders.length}</span>
+              </div>
+
+              <div className="flex flex-1 flex-col gap-2 p-3">
+                {columnOrders.map((order) => (
+                  <OrderCard
+                    key={order.id}
+                    order={order}
+                    borderClass={styles.cardBorder}
+                    canCancel={canCancel}
+                    canDrag={column !== "Completo"}
+                    isDragging={draggedOrder?.id === order.id}
+                    onDragStart={setDraggedOrder}
+                    onDragEnd={handleDragEnd}
+                    onCancel={askCancel}
+                  />
+                ))}
+
+                {columnOrders.length === 0 && (
+                  <div className="flex flex-1 items-center justify-center">
+                    <p className="text-xs text-slate-400">Sin órdenes</p>
+                  </div>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Modal: Cancelar */}
+      <CancelOrderModal order={orderToCancel} onClose={() => setOrderToCancel(null)} onConfirm={confirmCancel} />
+    </div>
+  );
+}
+
+/* ----------------------------------- Card ----------------------------------- */
+
+interface OrderCardProps {
+  order: Order;
+  borderClass: string;
+  canCancel: boolean;
+  canDrag: boolean;
+  isDragging: boolean;
+  onDragStart: (order: Order) => void;
+  onDragEnd: () => void;
+  onCancel: (order: Order) => void;
+}
+
+const OrderCard = memo(function OrderCard({
+  order,
+  borderClass,
+  canCancel,
+  canDrag,
+  isDragging,
+  onDragStart,
+  onDragEnd,
+  onCancel,
+}: OrderCardProps) {
+  const { customer, total_amount: total = 0 } = order;
+
+  const time = useMemo(
+    () =>
+      new Date(order.created_at).toLocaleTimeString("es-AR", {
+        hour: "2-digit",
+        minute: "2-digit",
+      }),
+    [order.created_at],
+  );
+
+  return (
+    <div
+      draggable={canDrag}
+      onDragStart={canDrag ? () => onDragStart(order) : undefined}
+      onDragEnd={canDrag ? onDragEnd : undefined}
+      className={`rounded-lg border border-l-4 border-slate-200 bg-white p-3 transition-all hover:shadow-sm ${
+        canDrag ? "cursor-grab active:cursor-grabbing" : "cursor-default"
+      } ${borderClass} ${isDragging ? "opacity-40" : "opacity-100"}`}
+    >
+      <div className="mb-2 flex items-center justify-between">
+        <span className="text-xs font-semibold text-slate-500">#{order.order_number}</span>
+        <span className="text-xs text-slate-400">{time}</span>
+      </div>
+
+      {customer && (
+        <div className="mb-2 border-b border-slate-100 pb-2">
+          <p className="truncate text-sm font-medium text-slate-800">{customer.name ?? "Sin nombre"}</p>
+          {customer.phone && <p className="mt-0.5 text-xs text-slate-500">📞 {customer.phone}</p>}
+        </div>
+      )}
+
+      <ul className="mb-2 space-y-1 text-xs text-slate-600">
+        {order.items.map((item: OrderItem, i) => (
+          <li key={i} className="flex justify-between gap-2">
+            <span className="truncate">
+              <span className="text-slate-400">{item.quantity}×</span> {item.items_name}
+            </span>
+            <span className="shrink-0 text-slate-500">${(item.quantity * item.unit_price).toFixed(2)}</span>
+          </li>
+        ))}
+      </ul>
+
+      <div className="flex items-center justify-between border-t border-slate-100 pt-2">
+        <div className="text-sm">
+          <span className="text-xs text-slate-500">Total </span>
+          <span className="font-bold text-slate-900">${total.toLocaleString()}</span>
+        </div>
+
+        <div className="flex items-center gap-1">
+          <Link
+            href={`/orders/${order.id}`}
+            title="Ver detalles"
+            onClick={(e) => e.stopPropagation()}
+            className="rounded-md p-1.5 text-slate-500 transition-colors hover:bg-blue-50 hover:text-blue-600"
+          >
+            <Eye className="h-4 w-4" />
+          </Link>
+
+          {canCancel && (
+            <button
+              type="button"
+              onClick={() => onCancel(order)}
+              title="Cancelar orden"
+              className="rounded-md p-1.5 text-slate-500 transition-colors hover:bg-amber-50 hover:text-amber-600"
+            >
+              <Ban className="h-4 w-4" />
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+});

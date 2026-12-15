@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useReports } from "@/hook/useReports";
+import { useCompany } from "@/hook/useCompany";
 import { ErrorState } from "@/app/components/ui/errorState";
 import { TrendingUp, Trophy, Clock, XCircle, BarChart3, ArrowUpDown } from "lucide-react";
 import { ReportsTabs } from "@/app/components/reports/ReportsTabs";
@@ -11,8 +12,13 @@ import { TopAndLeastReport } from "@/app/components/reports/TopAndLeastReport";
 import { TopHoursReport } from "@/app/components/reports/TopHoursReport";
 import { CancellationsAnalysisReport } from "@/app/components/reports/CancelledAnalisys";
 import { EvolutionsMonths } from "@/app/components/reports/EvolutionsMonths";
+import { LoadingState } from "@/app/components/ui/loandigstate";
+import { PageHeader, cardClass } from "@/app/components/admin/ui";
 
 type TabId = "ventas" | "top" | "topandleast" | "horas" | "cancelaciones" | "evolucion";
+
+const FREE_TABS: TabId[] = ["ventas", "top"];
+const PREMIUM_TABS: TabId[] = ["ventas", "top", "topandleast", "horas", "cancelaciones", "evolucion"];
 
 export default function Reports() {
   const {
@@ -34,10 +40,27 @@ export default function Reports() {
     fetchEvolutions,
   } = useReports();
 
+  const { company, loading: loadingPlan, error: errorPlan, fetchMeCompany } = useCompany();
+
   const today = new Date().toISOString().split("T")[0];
   const [activeTab, setActiveTab] = useState<TabId>("ventas");
 
-  const tabs = [
+  // 1) Traer la company del usuario autenticado (para leer el plan)
+  useEffect(() => {
+    fetchMeCompany();
+  }, [fetchMeCompany]);
+
+  const planName = company?.subscription_plan?.name ?? null;
+
+  const allowedTabs = useMemo<TabId[]>(() => {
+    if (!planName) return [];
+    const p = planName.toLowerCase();
+    if (p === "premium") return PREMIUM_TABS;
+    if (p === "free") return FREE_TABS;
+    return FREE_TABS; // fallback seguro
+  }, [planName]);
+
+  const allTabs = [
     {
       id: "ventas" as const,
       label: "Ventas y Cancelaciones",
@@ -70,15 +93,30 @@ export default function Reports() {
     },
   ];
 
+  const tabs = useMemo(
+    () => allTabs.filter((t) => allowedTabs.includes(t.id)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [allowedTabs],
+  );
+
+  // 2) Fetches según el plan
   useEffect(() => {
+    if (loadingPlan || !planName) return;
+
+    // Siempre (Free y Premium)
     fetchDailySales(today);
     fetchCanceledSales(today);
     fetchTopItems();
-    fetchTopAndLeast();
-    fetchTopHours(today, today);
-    fetchCancellationsAnalysis(today, today);
-    fetchEvolutions();
+
+    // Solo Premium
+    if (allowedTabs.includes("topandleast")) fetchTopAndLeast();
+    if (allowedTabs.includes("horas")) fetchTopHours(today, today);
+    if (allowedTabs.includes("cancelaciones")) fetchCancellationsAnalysis(today, today);
+    if (allowedTabs.includes("evolucion")) fetchEvolutions();
   }, [
+    planName,
+    loadingPlan,
+    allowedTabs,
     today,
     fetchDailySales,
     fetchCanceledSales,
@@ -88,6 +126,13 @@ export default function Reports() {
     fetchCancellationsAnalysis,
     fetchEvolutions,
   ]);
+
+  // 3) Si el tab activo no está permitido (ej. plan cambió), vuelve a "ventas"
+  useEffect(() => {
+    if (allowedTabs.length && !allowedTabs.includes(activeTab)) {
+      setActiveTab("ventas");
+    }
+  }, [allowedTabs, activeTab]);
 
   const handleSalesSearch = async (date: string) => {
     await fetchDailySales(date);
@@ -106,57 +151,82 @@ export default function Reports() {
     await fetchCancellationsAnalysis(dateFrom, dateTo);
   };
 
+  if (loadingPlan) {
+    return <LoadingState theme="admin" />;
+  }
+
+  if (errorPlan) {
+    return (
+      <ErrorState
+        theme="admin"
+        title={errorPlan}
+        subtitle="No se pudo obtener el plan de la empresa"
+        onRetry={() => fetchMeCompany()}
+      />
+    );
+  }
+
   if (error) {
     return (
       <ErrorState
+        theme="admin"
         title={error}
         subtitle="Por favor intentelo más tarde"
         onRetry={() => {
+          fetchDailySales(today);
+          fetchCanceledSales(today);
           fetchTopItems();
-          fetchTopAndLeast();
-          fetchTopHours(today, today);
-          fetchCancellationsAnalysis(today, today);
-          fetchEvolutions();
+
+          if (allowedTabs.includes("topandleast")) fetchTopAndLeast();
+          if (allowedTabs.includes("horas")) fetchTopHours(today, today);
+          if (allowedTabs.includes("cancelaciones")) fetchCancellationsAnalysis(today, today);
+          if (allowedTabs.includes("evolucion")) fetchEvolutions();
         }}
       />
     );
   }
 
   return (
-    <div className="h-full bg-linear-to-br from-slate-50 via-white to-slate-100 p-4 sm:p-6 lg:p-8 overflow-hidden">
-      <div className="relative z-10 max-w-7xl mx-auto h-full flex flex-col">
+    <div className="mx-auto flex min-h-screen w-full max-w-7xl flex-col gap-6 p-5 lg:p-8">
+      <PageHeader icon={BarChart3} title="Informes" subtitle="Analiza las ventas, productos y horarios de tu negocio" />
+
+      <div className="flex flex-col gap-6">
         <ReportsTabs
           tabs={tabs}
           activeTab={activeTab}
           onTabChange={(tabId) => setActiveTab(tabId as TabId)}
-          className="flex-1 min-h-0" // ← Agregar className aquí
+          className="w-full"
         >
-          {activeTab === "ventas" && (
-            <SalesReport
-              dailySales={dailySales}
-              canceledSales={canceledSales}
-              onSearch={handleSalesSearch}
-              today={today}
-            />
-          )}
+          <div className={`${cardClass} w-full p- sm:p-6`}>
+            {activeTab === "ventas" && (
+              <SalesReport
+                dailySales={dailySales}
+                canceledSales={canceledSales}
+                onSearch={handleSalesSearch}
+                today={today}
+              />
+            )}
 
-          {activeTab === "top" && <TopItemsReport topItems={topItems} onSearch={handleTopItemsSearch} today={today} />}
+            {activeTab === "top" && (
+              <TopItemsReport topItems={topItems} onSearch={handleTopItemsSearch} today={today} />
+            )}
 
-          {activeTab === "topandleast" && <TopAndLeastReport data={topAndLeast} loading={loading} />}
+            {activeTab === "topandleast" && <TopAndLeastReport data={topAndLeast} loading={loading} />}
 
-          {activeTab === "horas" && (
-            <TopHoursReport topHours={topHours} onSearch={handleTopHoursSearch} today={today} />
-          )}
+            {activeTab === "horas" && (
+              <TopHoursReport topHours={topHours} onSearch={handleTopHoursSearch} today={today} />
+            )}
 
-          {activeTab === "cancelaciones" && (
-            <CancellationsAnalysisReport
-              analysis={analysisCancelled}
-              onSearch={handleCancellationsAnalysisSearch}
-              today={today}
-            />
-          )}
+            {activeTab === "cancelaciones" && (
+              <CancellationsAnalysisReport
+                analysis={analysisCancelled}
+                onSearch={handleCancellationsAnalysisSearch}
+                today={today}
+              />
+            )}
 
-          {activeTab === "evolucion" && <EvolutionsMonths evolutions={evolutions} loading={loading} />}
+            {activeTab === "evolucion" && <EvolutionsMonths evolutions={evolutions} loading={loading} />}
+          </div>
         </ReportsTabs>
       </div>
     </div>

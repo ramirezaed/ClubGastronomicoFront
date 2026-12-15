@@ -1,8 +1,10 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { useSession } from "next-auth/react";
 import { useAuth } from "@/hook/useAuth";
-import { LogIn, Eye, EyeOff } from "lucide-react";
+import { LogIn, Eye, EyeOff, Loader2 } from "lucide-react";
 import { AuthCard } from "@/app/components/auth/authcard";
 import { AuthBackground } from "@/app/components/auth/authBackground";
 
@@ -11,7 +13,29 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+
   const { login } = useAuth();
+  const router = useRouter();
+  const { status } = useSession();
+
+  // 1. Redirigir si ya está autenticado
+  useEffect(() => {
+    if (status === "authenticated") {
+      router.push("/"); // Cambia "/" por tu ruta de dashboard (ej: "/orders")
+    }
+  }, [status, router]);
+
+  // 2. Mientras verifica, mostrar un loader para evitar el parpadeo del formulario
+  if (status === "loading" || status === "authenticated") {
+    return (
+      <AuthBackground>
+        <div className="flex flex-col items-center justify-center p-8">
+          <Loader2 className="w-8 h-8 animate-spin text-orange-500" />
+          <p className="mt-4 text-gray-500">Verificando sesión...</p>
+        </div>
+      </AuthBackground>
+    );
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -20,8 +44,8 @@ export default function LoginPage() {
 
     try {
       await login(form);
+      // Opcional: router.push("/") si tu hook no lo hace internamente
     } catch {
-      console.log("buscando error", error);
       setError("Email o contraseña incorrectos");
       setIsLoading(false);
     }
@@ -31,6 +55,7 @@ export default function LoginPage() {
     <AuthBackground>
       <AuthCard icon={LogIn} title="Bienvenido" subtitle="Inicia sesión en tu cuenta">
         <form onSubmit={handleSubmit} className="space-y-4">
+          {/* ... Tus inputs se mantienen igual ... */}
           <div>
             <input
               type="email"

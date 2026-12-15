@@ -1,15 +1,15 @@
-"use client";
+import { Inter } from "next/font/google";
+import { DashboardLayout } from "@/app/components/DashboardLayout";
 
-import { AdminMenu } from "@/app/components/admin/adminMenu";
+const inter = Inter({
+  subsets: ["latin"],
+  display: "swap",
+});
 
-export default function AuthLayout({ children }: { children: React.ReactNode }) {
+export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen flex flex-col text-gray-900 antialiased">
-      <div className="fixed top-0 left-0 w-full h-1 bg-linear-to-r from-orange-500 to-orange-600 z-50" />
-      <div className="flex flex-1 pt-1">
-        <AdminMenu />
-        <main className="flex-1 ml-0 lg:ml-64 overflow-y-auto">{children}</main>
-      </div>
+    <div className={`${inter.className} admin-scroll bg-[#F3F5F9] text-slate-900`}>
+      <DashboardLayout role="SuperAdmin">{children}</DashboardLayout>
     </div>
   );
 }

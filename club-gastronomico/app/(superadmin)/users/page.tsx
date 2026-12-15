@@ -2,12 +2,22 @@
 
 import { useEffect, useState } from "react";
 import { useUsers } from "@/hook/useUsers";
-import { Users as CheckCircle, XCircle, Eye } from "lucide-react";
+import { Eye, Users as UsersIcon } from "lucide-react";
 import Link from "next/link";
 import { ErrorState } from "@/app/components/ui/errorState";
 import { getUserParams } from "@/types/user.types";
 import { LoadingState } from "@/app/components/ui/loandigstate";
 import Pagination from "@/app/components/ui/pagination";
+import {
+  PageHeader,
+  RoleBadge,
+  StatusPill,
+  btnGhost,
+  inputClass,
+  labelClass,
+  tdClass,
+  thClass,
+} from "@/app/components/admin/ui";
 
 export default function UsersPage() {
   const { users, loading, pageLoading, error, fetchUser, search, goToPage, pagination } = useUsers();
@@ -54,33 +64,41 @@ export default function UsersPage() {
     }
   }, [searchTerm]);
 
-  //funcion para mostrar los roles con etiquetas diferentes
-  const getRoleBadgeClass = (roleName: string) => {
-    const roleMap: Record<string, string> = {
-      SuperAdmin: "bg-purple-100 text-purple-700",
-      owner: "bg-blue-100 text-blue-700",
-      employee: "bg-green-100 text-green-700",
-    };
-    return roleMap[roleName] || "bg-gray-100 text-gray-700";
-  };
-
   if (error) {
-    return <ErrorState title={error} subtitle="Por favor intentelo mas tarde" onRetry={loadUsers} />;
+    return (
+      <ErrorState
+        theme="admin"
+        title={error}
+        subtitle="Por favor intentelo mas tarde"
+        onRetry={loadUsers}
+      />
+    );
   }
 
   //muestra la barra de carga
   if (loading) {
-    return <LoadingState title="Cargando lista de usuarios" description="Espere un momento por favor" />;
+    return (
+      <LoadingState
+        theme="admin"
+        title="Cargando lista de usuarios"
+        description="Espere un momento por favor"
+      />
+    );
   }
 
   return (
-    <div className="h-screen flex flex-col bg-linear-to-r from-orange-100 via-orange-50 to-orange-100">
-      {/* 1. Sección de Filtros (Superior - Fijo) */}
-      <div className="shrink-0 p-6 pb-4">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {/* Filtro de Estado */}
+    <div className="flex h-screen flex-col gap-6 p-5 lg:p-8">
+      <PageHeader
+        icon={UsersIcon}
+        title="Usuarios"
+        subtitle="Administra las cuentas, roles y accesos del sistema"
+      />
+
+      {/* Filtros */}
+      <div className="rounded-xl border border-slate-200 bg-white p-4">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">Estado</label>
+            <label className={labelClass}>Estado</label>
             <select
               value={filter.is_active}
               onChange={(e) =>
@@ -89,7 +107,7 @@ export default function UsersPage() {
                   is_active: e.target.value,
                 })
               }
-              className="w-full px-4 py-2 rounded-xl border border-gray-200 bg-white text-gray-700 shadow-xs focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all outline-none"
+              className={inputClass}
             >
               <option value="">Todos los estados</option>
               <option value="true">Activos</option>
@@ -97,9 +115,8 @@ export default function UsersPage() {
             </select>
           </div>
 
-          {/* Filtro de Rol */}
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">Rol</label>
+            <label className={labelClass}>Rol</label>
             <select
               value={filter.role}
               onChange={(e) =>
@@ -108,7 +125,7 @@ export default function UsersPage() {
                   role: e.target.value,
                 })
               }
-              className="w-full px-4 py-2 rounded-xl border border-gray-200 bg-white text-gray-700 shadow-xs focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all outline-none"
+              className={inputClass}
             >
               <option value="">Todos los roles</option>
               <option value="SuperAdmin">SuperAdmin</option>
@@ -117,94 +134,60 @@ export default function UsersPage() {
             </select>
           </div>
 
-          {/* buscador */}
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">Buscar</label>
+            <label className={labelClass}>Buscar</label>
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="ingrese el correo"
-              className="w-full px-4 py-2 rounded-xl border border-gray-200 bg-white text-gray-700 shadow-xs focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all outline-none"
+              placeholder="Ingrese el correo"
+              className={inputClass}
             />
           </div>
         </div>
       </div>
 
-      {/* 2. Sección de Tabla (Scrollable) */}
-      <div className="flex-1 min-h-0 overflow-hidden">
-        <div className="h-full overflow-y-auto overflow-x-auto">
-          <table className="w-full table-fixed text-left border-collapse">
-            <thead>
-              <tr className="bg-linear-to-r from-orange-200 via-orange-200 to-orange-200 text-sm font-semibold text-gray-700 sticky top-0 z-10">
-                <th className="w-50 py-3.5 px-6">Usuario</th>
-                <th className="w-70 py-3.5 px-6">Email</th>
-                <th className="w-40 py-3.5 px-6">Empresa</th>
-                <th className="w-32 py-3.5 px-6">Rol</th>
-                <th className="w-36 py-3.5 px-6">Estado</th>
-                <th className="w-40 py-3.5 px-6 text-right">Acciones</th>
+      {/* Tabla */}
+      <div className="min-h-0 flex-1 overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <div className="h-full overflow-auto">
+          <table className="w-full min-w-[900px] border-collapse text-left">
+            <thead className="sticky top-0 z-10 bg-slate-50">
+              <tr className="border-b border-slate-200">
+                <th className={thClass}>Usuario</th>
+                <th className={thClass}>Email</th>
+                <th className={thClass}>Empresa</th>
+                <th className={thClass}>Rol</th>
+                <th className={thClass}>Estado</th>
+                <th className={`${thClass} text-right`}>Acciones</th>
               </tr>
             </thead>
 
             <tbody>
               {users.map((user) => (
-                <tr
-                  key={user.id}
-                  className="bg-white odd:bg-orange-50/60 hover:bg-orange-100/80 transition-colors duration-150 cursor-pointer"
-                >
-                  {/* Datos del Usuario */}
-                  <td className="py-3.5 px-6 font-medium text-gray-800">
+                <tr key={user.id} className="border-b border-slate-100 transition-colors hover:bg-blue-50/40">
+                  <td className={`${tdClass} font-medium text-slate-800`}>
                     {user.name} {user.lastname}
                   </td>
 
-                  {/* Email */}
-                  <td className="py-3.5 px-6 text-sm text-gray-600">
+                  <td className={tdClass}>
                     <div className="max-w-xs truncate" title={user.email}>
                       {user.email}
                     </div>
                   </td>
 
-                  {/* Empresa */}
-                  <td className="py-3.5 px-6 text-sm text-gray-600">{user.company?.name || "—"}</td>
+                  <td className={tdClass}>{user.company?.name || "—"}</td>
 
-                  {/* Rol */}
-                  <td className="py-3.5 px-6">
-                    <span
-                      className={`px-3 py-1 rounded-full text-xs font-semibold ${getRoleBadgeClass(user.role.name)}`}
-                    >
-                      {user.role.name === "SuperAdmin"
-                        ? "Administrador"
-                        : user.role.name === "owner"
-                          ? "Propietario"
-                          : user.role.name === "employee"
-                            ? "Empleado"
-                            : user.role.name}
-                    </span>
+                  <td className={tdClass}>
+                    <RoleBadge name={user.role.name} />
                   </td>
 
-                  {/* Estado con Badge plano */}
-                  <td className="py-3.5 px-6">
-                    <div className="flex items-center gap-2">
-                      {user.is_active ? (
-                        <>
-                          <CheckCircle className="w-4 h-4 text-green-500" />
-                          <span className="text-sm font-medium text-green-600">Activo</span>
-                        </>
-                      ) : (
-                        <>
-                          <XCircle className="w-4 h-4 text-red-500" />
-                          <span className="text-sm font-medium text-red-600">Inactivo</span>
-                        </>
-                      )}
-                    </div>
+                  <td className={tdClass}>
+                    <StatusPill active={user.is_active} />
                   </td>
 
-                  <td className="py-3.5 px-6 text-right">
-                    <Link
-                      href={`/users/${user.id}`}
-                      className="inline-flex items-center gap-2 px-2 py-1.5 bg-linear-to-r from-orange-500 to-orange-600 text-white text-sm font-medium rounded-lg shadow-xs hover:scale-[1.02] transition-all duration-200"
-                    >
-                      <Eye className="w-4 h-4" />
+                  <td className={`${tdClass} text-right`}>
+                    <Link href={`/users/${user.id}`} className={btnGhost}>
+                      <Eye className="w-3.5 h-3.5" />
                       Ver detalle
                     </Link>
                   </td>
@@ -215,16 +198,17 @@ export default function UsersPage() {
 
           {/* Estado vacío */}
           {users.length === 0 && (
-            <div className="text-center py-16 bg-white">
-              <p className="text-sm text-gray-400">No se encontraron usuarios en el sistema.</p>
+            <div className="py-16 text-center">
+              <p className="text-sm text-slate-500">No se encontraron usuarios en el sistema.</p>
             </div>
           )}
         </div>
       </div>
 
       {users.length > 0 && (
-        <div className="shrink-0 flex flex-col sm:flex-row items-center justify-center gap-10 px-6 py-5.5 ">
+        <div className="shrink-0">
           <Pagination
+            theme="admin"
             currentPage={pagination.page}
             totalPages={pagination.totalPages}
             onPageChange={(page) => {

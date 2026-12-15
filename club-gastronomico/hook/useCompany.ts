@@ -1,4 +1,4 @@
-import { activate, changePlan, deacticate, getCompanyById, softDelete } from "@/services/company.service";
+import { activate, changePlan, deacticate, getCompanyById, meCompany, softDelete } from "@/services/company.service";
 import { Company } from "@/types/company.types";
 import { useCallback, useState } from "react";
 
@@ -72,10 +72,25 @@ export const useCompany = () => {
     }
   };
 
+  const fetchMeCompany = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const response = await meCompany();
+      setCompany(response);
+      return response;
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "error al obtener datos de la empresa");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
   return {
     loading,
     company,
     error,
+    fetchMeCompany,
     fetchCompanyId,
     changePlanCompany,
     activateCompany,

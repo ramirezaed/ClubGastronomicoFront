@@ -42,7 +42,7 @@ export function TopAndLeastReport({ data, loading, onSearch, today }: TopAndLeas
   const getCategoryColor = (category: string) => {
     const colors: Record<string, string> = {
       Bebidas: "bg-blue-100 text-blue-700",
-      Lomitos: "bg-orange-100 text-orange-700",
+      Lomitos: "bg-amber-100 text-amber-700",
       Hamburguesas: "bg-red-100 text-red-700",
       Pizzas: "bg-yellow-100 text-yellow-700",
       Empanadas: "bg-green-100 text-green-700",
@@ -111,7 +111,7 @@ export function TopAndLeastReport({ data, loading, onSearch, today }: TopAndLeas
             </div>
             <button
               type="submit"
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors whitespace-nowrap"
+              className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:cursor-pointer hover:bg-blue-700 transition-colors whitespace-nowrap"
             >
               Buscar
             </button>
@@ -150,13 +150,13 @@ export function TopAndLeastReport({ data, loading, onSearch, today }: TopAndLeas
               <p className="text-sm text-blue-700">Entre más y menos vendidos</p>
             </div>
 
-            <div className="bg-linear-to-br from-purple-50 to-purple-100 rounded-xl p-4 border border-purple-200">
+            <div className="bg-linear-to-br from-amber-50 to-amber-100 rounded-xl p-4 border border-amber-200">
               <div className="flex items-center gap-2 mb-1">
-                <Trophy className="w-4 h-4 text-purple-600" />
-                <span className="text-xs font-medium text-purple-700 uppercase tracking-wider">Categoría Top</span>
+                <Trophy className="w-4 h-4 text-amber-600" />
+                <span className="text-xs font-medium text-amber-700 uppercase tracking-wider">Categoría Top</span>
               </div>
-              <p className="text-lg font-bold text-purple-900 truncate">{topSellers[0]?.category_name || "N/A"}</p>
-              <p className="text-sm text-purple-700">Más vendida</p>
+              <p className="text-lg font-bold text-amber-900 truncate">{topSellers[0]?.category_name || "N/A"}</p>
+              <p className="text-sm text-amber-700">Más vendida</p>
             </div>
           </div>
 

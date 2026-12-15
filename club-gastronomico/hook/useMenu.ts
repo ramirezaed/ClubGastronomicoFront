@@ -1,12 +1,12 @@
 // hook/useMenu.ts
 import { getMenu } from "@/services/menu.service";
-import { getItemsParams, Menu } from "@/types/menu.types";
+import { getItemsParams, MenuItem } from "@/types/menu.types";
 import { useCallback, useState } from "react";
 
 export const useMenu = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [menu, setMenu] = useState<Menu[]>([]);
+  const [menu, setMenu] = useState<MenuItem[]>([]);
   const [pageLoading, setPageLoading] = useState(false);
   const [pagination, setPagination] = useState({
     page: 1,
@@ -57,7 +57,9 @@ export const useMenu = () => {
     menu,
     pageLoading,
     pagination,
+
     fetchMenu,
     goToPage,
+    // cargarProductos,
   };
 };

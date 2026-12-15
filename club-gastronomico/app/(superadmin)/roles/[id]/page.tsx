@@ -5,9 +5,18 @@ import { ErrorState } from "@/app/components/ui/errorState";
 import { LoadingState } from "@/app/components/ui/loandigstate";
 import Modal from "@/app/components/ui/Modal";
 import { useRole } from "@/hook/useRole";
-import { CheckCircle, Shield, XCircle, Save, AlignLeft } from "lucide-react";
+import { Shield, Save, AlignLeft } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import {
+  Badge,
+  PageHeader,
+  btnPrimary,
+  btnSubtle,
+  cardClass,
+  inputClass,
+  labelClass,
+} from "@/app/components/admin/ui";
 
 export default function RoleDetail() {
   const params = useParams();
@@ -62,63 +71,51 @@ export default function RoleDetail() {
 
   //si esta cargando muestra la barra
   if (loading) {
-    return <LoadingState title="Cargando datos del Rol" description="Espere un momento por favor" />;
+    return (
+      <LoadingState
+        theme="admin"
+        title="Cargando datos del Rol"
+        description="Espere un momento por favor"
+      />
+    );
   }
 
   //si hay un error lanza el error que viene desde la api
   if (error) {
-    return <ErrorState title={error} onRetry={() => fetchRoleById(id)} />;
+    return <ErrorState theme="admin" title={error} onRetry={() => fetchRoleById(id)} />;
   }
 
   if (!role) {
     return (
-      <div className="h-screen flex flex-col bg-linear-to-r from-orange-100 via-orange-50 to-orange-100">
-        <div className="flex-1 flex items-center justify-center">
-          <div className="text-center">
-            <Shield className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-            <p className="text-gray-600 text-lg">No contamos con datos del rol</p>
-            <button
-              onClick={() => router.back()}
-              className="mt-4 px-6 py-2.5 rounded-xl bg-linear-to-r from-orange-500 to-orange-600 text-white font-medium shadow-md hover:scale-[1.02] transition-all duration-200"
-            >
-              Volver
-            </button>
-          </div>
+      <div className="mx-auto flex min-h-[60vh] w-full max-w-3xl items-center justify-center p-5 lg:p-8">
+        <div className={`${cardClass} w-full p-10 text-center`}>
+          <Shield className="mx-auto mb-4 h-10 w-10 text-slate-400" />
+          <p className="text-sm text-slate-500">No contamos con datos del rol</p>
+          <button onClick={() => router.back()} className={`${btnPrimary} mt-5`}>
+            Volver
+          </button>
         </div>
       </div>
     );
   }
+
   return (
-    <div className="w-full h-full bg-linear-to-r from-orange-100 via-orange-50 to-orange-100 flex flex-col">
-      {/* Header con ícono y título */}
-      <div className="p-8 py-5">
-        <div className="flex items-center gap-2">
-          <div className="w-10 h-10 rounded-2xl bg-linear-to-r from-orange-500 to-orange-600 shadow-lg flex items-center justify-center shrink-0">
-            <Shield className="w-8 h-8 text-white" />
-          </div>
-          <div>
-            <h1 className="text-2xl md:text-3xl font-[Poppins] font-extrabold text-gray-800 flex items-center gap-3">
-              Rol {role.name}
-              <span
-                className={`px-3 py-1 rounded-full text-sm font-semibold ${
-                  role.is_active ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"
-                }`}
-              >
-                {role.is_active ? "Activo" : "Inactivo"}
-              </span>
-            </h1>
-          </div>
-        </div>
-      </div>
+    <div className="mx-auto flex min-h-screen w-full max-w-3xl flex-col gap-6 p-5 lg:p-8">
+      <PageHeader
+        icon={Shield}
+        title={`Rol ${role.name}`}
+        subtitle="Edita la descripción y revisa el estado del rol"
+        actions={
+          <Badge tone={role.is_active ? "emerald" : "red"}>{role.is_active ? "Activo" : "Inactivo"}</Badge>
+        }
+      />
 
       {/* Formulario */}
-      <div className="p-2 space-y-3 flex flex-col items-center">
-        <div className="h-0.5 w-10/12 bg-linear-to-r from-orange-100 via-orange-500 to-orange-100 rounded-full mb-10" />
-        {/* Descripción */}
-        <div className="w-full max-w-xl">
-          <label className="block text-sm font-medium text-gray-700 mb-2">
+      <section className={`${cardClass} flex flex-col gap-5 p-5`}>
+        <div>
+          <label className={labelClass}>
             <span className="flex items-center gap-2">
-              <AlignLeft className="w-4 h-4 text-gray-400" />
+              <AlignLeft className="h-3.5 w-3.5" />
               Descripción
             </span>
           </label>
@@ -126,90 +123,51 @@ export default function RoleDetail() {
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             rows={4}
-            className="w-full px-4 py-3 rounded-xl border-2 border-orange-600 bg-gray-50 focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all resize-none"
+            className={`${inputClass} resize-none`}
             placeholder="Ingresa la descripción del rol"
           />
         </div>
 
-        {/* Estado */}
-        <div className="w-full max-w-xl mb-10">
-          <label className="block text-sm font-medium text-gray-500 mb-1">Estado</label>
-          <div className="bg-white/80 px-4 py-3 rounded-lg border border-gray-200">
-            <div className="flex items-center gap-2">
-              {role?.is_active ? (
-                <>
-                  <CheckCircle className="w-5 h-5 text-green-500" />
-                  <span className="text-sm font-medium text-green-600">Activo</span>
-                </>
-              ) : (
-                <>
-                  <XCircle className="w-5 h-5 text-red-500" />
-                  <span className="text-sm font-medium text-red-600">Inactivo</span>
-                </>
-              )}
-            </div>
+        <div>
+          <p className={labelClass}>Estado</p>
+          <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5">
+            <Badge tone={role?.is_active ? "emerald" : "red"}>{role?.is_active ? "Activo" : "Inactivo"}</Badge>
           </div>
         </div>
 
         {formError && (
-          <div className="w-full max-w-xl bg-red-50 border-l-4 border-red-500 text-red-600 p-4 rounded-xl">
+          <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">
             {formError}
           </div>
         )}
 
-        {/* Botón Guardar cambios */}
-        <button
-          onClick={handleUpdate}
-          className="
-            w-full max-w-xl
-            inline-flex items-center justify-center gap-2
-            px-6 py-3
-            rounded-xl
-            bg-linear-to-r from-orange-500 to-orange-600
-            text-white font-medium
-            shadow-md
-            cursor-pointer
-            hover:scale-[1.02] hover:shadow-lg
-            transition-all duration-200
-            disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100
-          "
-        >
-          <Save className="w-5 h-5" />
-          Guardar Cambios
+        <button onClick={handleUpdate} className={`${btnPrimary} w-full`}>
+          <Save className="h-4 w-4" />
+          Guardar cambios
         </button>
-      </div>
+      </section>
 
       {/* Botones Volver y Eliminar */}
+      <div className="flex flex-col gap-3 border-t border-slate-200 pt-6 sm:flex-row sm:justify-between">
+        <button onClick={() => router.back()} className={btnSubtle}>
+          Volver
+        </button>
 
-      <div className="  from-orange-100 via-orange-50/20 to-orange-100 px-6 py-4 flex flex-col items-center">
-        <div className="h-0.5 w-10/12 bg-linear-to-r from-orange-100 via-orange-500 to-orange-100 rounded-full mt-14 mb-4" />
-        <div className="flex flex-col-reverse sm:flex-row sm:justify-between items-center gap-3">
-          <button
-            onClick={() => router.back()}
-            className="
-              w-full sm:w-auto
-              px-6 py-2.5
-              rounded-xl
-              bg-linear-to-r
-              from-orange-500
-              to-orange-600
-              text-white
-              font-medium
-              shadow-md
-              hover:scale-[1.02]
-              transition-all
-              duration-200
-              cursor-pointer
-            "
-          >
-            Volver
-          </button>
-
-          <DeleteButton loading={loading} itemName={`el Rol ${role.name}`} onDelete={handleDelete} />
-        </div>
+        <DeleteButton
+          theme="admin"
+          loading={loading}
+          itemName={`el Rol ${role.name}`}
+          onDelete={handleDelete}
+        />
       </div>
 
-      <Modal isOpen={modalOpen} onClose={handleCloseModal} title="¡Rol Eliminado!" message={modalMessage} />
+      <Modal
+        theme="admin"
+        isOpen={modalOpen}
+        onClose={handleCloseModal}
+        title="¡Rol Eliminado!"
+        message={modalMessage}
+      />
     </div>
   );
 }

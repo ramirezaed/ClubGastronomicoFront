@@ -3,9 +3,10 @@
 import { ErrorState } from "@/app/components/ui/errorState";
 import { LoadingState } from "@/app/components/ui/loandigstate";
 import { usePlans } from "@/hook/usePlans";
-import { CheckCircle, Crown, Edit3, Plus, XCircle } from "lucide-react";
+import { Edit3, Plus, Package } from "lucide-react";
 import Link from "next/link";
 import { useEffect } from "react";
+import { Badge, PageHeader, btnPrimary, btnSubtle, btnSubtle1, cardClass } from "@/app/components/admin/ui";
 
 export default function PlansPage() {
   const { plans, loading, error, fetchPlans } = usePlans();
@@ -21,103 +22,62 @@ export default function PlansPage() {
   };
 
   if (loading) {
-    return <LoadingState title="Cargando lista de planes" description="Espere un momento por favor" />;
+    return <LoadingState theme="admin" title="Cargando lista de planes" description="Espere un momento por favor" />;
   }
   if (error) {
-    return <ErrorState title={error} onRetry={loadPlans} />;
+    return <ErrorState theme="admin" title={error} onRetry={loadPlans} />;
   }
 
   return (
-    <div className=" h-full bg-linear-to-r from-orange-100 via-orange-50 to-orange-100 p-4 sm:p-6 lg:p-8 overflow-hidden">
-      {/* Contenido Principal */}
-      <div className="relative z-10 max-w-5xl mx-auto">
-        {/* Header de la sección */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-800 tracking-tight font-[Poppins]">
-              Planes Disponibles
-            </h1>
-            <p className="text-s text-gray-500 mt-1 font-[Poppins]">Gestiona las suscripciones y tarifas.</p>
-          </div>
+    <div className="mx-auto flex min-h-screen w-full max-w-6xl flex-col gap-6 p-5 lg:p-8">
+      <PageHeader
+        icon={Package}
+        title="Planes"
+        subtitle="Gestiona las suscripciones y tarifas de la plataforma"
+        // actions={
+        //   <Link href="/planes/newPlan/" className={btnPrimary}>
+        //     <Plus className="w-4 h-4" />
+        //     Nuevo plan
+        //   </Link>
+        // }
+      />
 
-          {/* Botón Agregar Nuevo Plan */}
-
-          <Link
-            href={`/planes/newPlan/`}
-            className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-linear-to-r from-orange-500 to-orange-600 text-white font-semibold shadow-md transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
-          >
-            <Plus className="w-5 h-5" />
-            <span>Nuevo plan</span>
-          </Link>
+      {plans.length === 0 ? (
+        <div className={`${cardClass} mx-auto w-full max-w-md p-12 text-center`}>
+          <Package className="mx-auto mb-4 h-10 w-10 text-slate-400" />
+          <p className="text-sm text-slate-500">No existen planes registrados actualmente.</p>
         </div>
-
-        {/* Listado de Planes (Estrictamente 2 columnas) */}
-        {plans.length === 0 ? (
-          <div className="bg-white rounded-3xl p-12 text-center shadow-xl max-w-md mx-auto border-2 border-orange-500">
-            <p className="text-gray-500 font-medium">No existen planes registrados actualmente.</p>
-          </div>
-        ) : (
-          <div className="grid gap-8 grid-cols-1 md:grid-cols-3">
-            {plans.map((plan) => (
-              <div
-                key={plan.id}
-                className="relative overflow-hidden bg-white rounded-3xl p-8 shadow-2xl transition-all duration-300 hover:translate-y-1 flex flex-col justify-between group border-2 border-orange-500"
-              >
-                <div>
-                  {/* Encabezado: Icono Corona y Estado (Verde / Rojo) */}
-                  <div className="flex items-center justify-between mb-6">
-                    <Crown className="w-10 h-10 text-orange-500 drop-shadow-xs" />
-
-                    {/* Badge de estado dinámico (Verde para activo, Rojo para inactivo) */}
-                    <div className="text-xs font-bold">
-                      {plan.is_active ? (
-                        <span className="inline-flex items-center gap-1 bg-green-100 text-green-700 border border-green-300 px-3 py-1.5 rounded-full shadow-xs">
-                          <CheckCircle className="w-4 h-4 text-green-600" />
-                          Activo
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 bg-red-100 text-red-700 border border-red-300 px-3 py-1.5 rounded-full shadow-xs">
-                          <XCircle className="w-4 h-4 text-red-600" />
-                          Inactivo
-                        </span>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Nombre del Plan (plan.name) */}
-                  <h2 className="text-3xl font-black text-center text-gray-900 mb-4 tracking-tight font-[Poppins]">
-                    {plan.name}
-                  </h2>
-
-                  {/* Precio Grande Estilo Tarjeta (plan.price) */}
-                  <div className="flex items-baseline justify-center gap-1 mb-6">
-                    <span className="text-5xl font-black text-gray-900 tracking-tight font-[Poppins]">
-                      ${plan.price}
-                    </span>
-                    <span className="text-sm font-semibold text-gray-500  font-[Poppins]">/mes</span>
-                  </div>
-
-                  {/* Descripción del Plan (plan.description) */}
-                  <p className="text-center text-gray-800 text-sm leading-relaxed mb-8 font-medium px-2 ">
-                    {plan.description}
-                  </p>
+      ) : (
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-2">
+          {plans.map((plan) => (
+            <div key={plan.id} className={`${cardClass} flex flex-col p-6 transition-colors hover:border-blue-200`}>
+              <div className="flex items-start justify-between">
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-blue-100 bg-blue-50">
+                  <Package className="h-5 w-5 text-blue-600" />
                 </div>
 
-                {/* Acción: Botón Editar Plan (Naranja con Degradado) */}
-                <div className="pt-4 border-t border-gray-100 mt-auto">
-                  <Link
-                    href={`/planes/${plan.id}`}
-                    className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-linear-to-r from-orange-500 to-orange-600 text-white font-bold shadow-md transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
-                  >
-                    <Edit3 className="w-4 h-4" />
-                    <span>Editar Plan</span>
-                  </Link>
-                </div>
+                <Badge tone={plan.is_active ? "emerald" : "red"}>{plan.is_active ? "Activo" : "Inactivo"}</Badge>
               </div>
-            ))}
-          </div>
-        )}
-      </div>
+
+              <h2 className="mt-5 text-lg font-semibold tracking-tight text-slate-900">{plan.name}</h2>
+
+              <div className="mt-1 flex items-baseline gap-1">
+                <span className="text-3xl font-semibold tracking-tight text-slate-900">${plan.price}</span>
+                <span className="text-sm text-slate-500">/mes</span>
+              </div>
+
+              <p className="mt-4 min-h-[40px] text-sm leading-relaxed text-slate-500">{plan.description}</p>
+
+              <div className="mt-6 border-t border-slate-200 pt-4">
+                <Link href={`/planes/${plan.id}`} className={`${btnSubtle1} w-full `}>
+                  <Edit3 className="h-4 w-4" />
+                  Editar plan
+                </Link>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

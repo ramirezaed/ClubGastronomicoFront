@@ -76,3 +76,8 @@ export interface registerEmployeResponse {
   company_id: string;
   is_active: boolean;
 }
+
+export interface IupdateUser {
+  name: string;
+  lastname: string;
+}

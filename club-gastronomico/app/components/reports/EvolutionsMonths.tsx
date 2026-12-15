@@ -134,22 +134,22 @@ export function EvolutionsMonths({ evolutions, loading }: EvolutionsMonthsProps)
               <p className="text-sm text-emerald-700">En el período</p>
             </div>
 
-            <div className="bg-linear-to-br from-purple-50 to-purple-100 rounded-xl p-4 border border-purple-200">
+            <div className="bg-linear-to-br from-blue-50 to-blue-100 rounded-xl p-4 border border-blue-200">
               <div className="flex items-center gap-2 mb-1">
-                <TrendingUp className="w-4 h-4 text-purple-600" />
-                <span className="text-xs font-medium text-purple-700 uppercase tracking-wider">Promedio Mensual</span>
+                <TrendingUp className="w-4 h-4 text-blue-600" />
+                <span className="text-xs font-medium text-blue-700 uppercase tracking-wider">Promedio Mensual</span>
               </div>
-              <p className="text-2xl font-bold text-purple-900">{averageOrders}</p>
-              <p className="text-sm text-purple-700">Pedidos por mes</p>
+              <p className="text-2xl font-bold text-blue-900">{averageOrders}</p>
+              <p className="text-sm text-blue-700">Pedidos por mes</p>
             </div>
 
-            <div className="bg-linear-to-br from-amber-50 to-amber-100 rounded-xl p-4 border border-amber-200">
+            <div className="bg-linear-to-br from-blue-50 to-blue-100 rounded-xl p-4 border border-blue-200">
               <div className="flex items-center gap-2 mb-1">
-                <Calendar className="w-4 h-4 text-amber-600" />
-                <span className="text-xs font-medium text-amber-700 uppercase tracking-wider">Mejor Mes</span>
+                <Calendar className="w-4 h-4 text-blue-600" />
+                <span className="text-xs font-medium text-blue-700 uppercase tracking-wider">Mejor Mes</span>
               </div>
-              <p className="text-lg font-bold text-amber-900">{bestMonth?.month || "N/A"}</p>
-              <p className="text-sm text-amber-700">{bestMonth?.orders || 0} pedidos</p>
+              <p className="text-lg font-bold text-blue-900">{bestMonth?.month || "N/A"}</p>
+              <p className="text-sm text-blue-700">{bestMonth?.orders || 0} pedidos</p>
             </div>
           </div>
 

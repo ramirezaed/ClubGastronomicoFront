@@ -5,6 +5,14 @@ import { useRouter } from "next/navigation";
 import { usePlan } from "@/hook/useplan";
 import { LoadingState } from "@/app/components/ui/loandigstate";
 import { Save, Package, DollarSign, AlignLeft } from "lucide-react";
+import {
+  PageHeader,
+  btnPrimary,
+  btnSubtle,
+  cardClass,
+  inputClass,
+  labelClass,
+} from "@/app/components/admin/ui";
 
 export default function RegisterPlanPage() {
   const router = useRouter();
@@ -39,55 +47,48 @@ export default function RegisterPlanPage() {
   };
 
   if (loading) {
-    return <LoadingState title="Registrando plan" description="Espere un momento por favor" />;
+    return (
+      <LoadingState
+        theme="admin"
+        title="Registrando plan"
+        description="Espere un momento por favor"
+      />
+    );
   }
 
   return (
-    <div className="w-full h-full bg-linear-to-r from-orange-100 via-orange-50 to-orange-100 flex flex-col">
-      {/* Header con ícono y título */}
-      <div className="p-8 py-5">
-        <div className="flex items-center gap-2">
-          <div className="w-10 h-10 rounded-2xl bg-linear-to-r from-orange-500 to-orange-600 shadow-lg flex items-center justify-center shrink-0">
-            <Package className="w-8 h-8 text-white" />
-          </div>
-          <div>
-            <h1 className="text-2xl md:text-3xl font-[Poppins] font-extrabold text-gray-800">Crear nuevo plan</h1>
-          </div>
-        </div>
-      </div>
+    <div className="mx-auto flex min-h-screen w-full max-w-3xl flex-col gap-6 p-5 lg:p-8">
+      <PageHeader
+        icon={Package}
+        title="Crear nuevo plan"
+        subtitle="Completa los datos del plan que quieres ofrecer"
+      />
 
       {/* Formulario */}
-      <div className="py-1.5 space-y-6 flex flex-col items-center">
-        <div className="h-0.5 w-10/12 bg-linear-to-r from-orange-100 via-orange-500 to-orange-100 rounded-full mb-8" />
-
+      <section className={`${cardClass} flex flex-col gap-5 p-5`}>
         {/* Campo: Nombre */}
-        <div className="w-full max-w-xl ">
-          <label className="block text-sm font-medium text-gray-700 mb-2">
-            <span className="flex items-center gap-2">
-              <Package className="w-4 h-4 text-gray-400" />
-              Nombre del plan
-            </span>
-          </label>
+        <div>
+          <label className={labelClass}>Nombre del plan</label>
           <input
             type="text"
             placeholder="Ej: Plan Básico, Plan Premium"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="w-full px-1 py-1 rounded-xl border-2 border-orange-600 bg-gray-50 focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all outline-none"
+            className={inputClass}
             required
           />
         </div>
 
         {/* Campo: Precio */}
-        <div className="w-full max-w-xl">
-          <label className="block text-sm font-medium text-gray-700 mb-2">
+        <div>
+          <label className={labelClass}>
             <span className="flex items-center gap-2">
-              <DollarSign className="w-4 h-4 text-gray-400" />
+              <DollarSign className="h-3.5 w-3.5" />
               Precio
             </span>
           </label>
           <div className="relative">
-            <DollarSign className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+            <DollarSign className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
             <input
               type="number"
               step="0.01"
@@ -95,17 +96,17 @@ export default function RegisterPlanPage() {
               placeholder="0.00"
               value={price}
               onChange={(e) => setPrice(e.target.value)}
-              className="w-full pl-12 pr-1 py-1 rounded-xl border-2 border-orange-600 bg-gray-50 focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all outline-none"
+              className={`${inputClass} pl-10`}
               required
             />
           </div>
         </div>
 
         {/* Campo: Descripción */}
-        <div className="w-full max-w-xl">
-          <label className="block text-sm font-medium text-gray-700 mb-2">
+        <div>
+          <label className={labelClass}>
             <span className="flex items-center gap-2">
-              <AlignLeft className="w-4 h-4 text-gray-400" />
+              <AlignLeft className="h-3.5 w-3.5" />
               Descripción
             </span>
           </label>
@@ -114,79 +115,46 @@ export default function RegisterPlanPage() {
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             rows={4}
-            className="w-full px-4 py-3 rounded-xl border-2 border-orange-600 bg-gray-50 focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all resize-none outline-none"
+            className={`${inputClass} resize-none`}
             required
           />
         </div>
 
         {/* Mensaje de error del formulario */}
         {formError && (
-          <div className="w-full max-w-xl bg-red-50 border-l-4 border-red-500 text-red-600 p-4 rounded-xl">
+          <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">
             {formError}
           </div>
         )}
 
         {/* Mensaje de error de la API */}
         {error && (
-          <div className="w-full max-w-xl bg-red-50 border-l-4 border-red-500 text-red-600 p-4 rounded-xl">{error}</div>
+          <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">
+            {error}
+          </div>
         )}
 
         {/* Botón Guardar */}
-        <button
-          type="submit"
-          onClick={handleSubmit}
-          disabled={loading}
-          className="
-            w-full max-w-xl
-            inline-flex items-center justify-center gap-2
-            px-6 py-2 mb-3.5
-            rounded-xl
-            bg-linear-to-r from-orange-500 to-orange-600
-            text-white font-medium
-            shadow-md
-            cursor-pointer
-            hover:scale-[1.02] hover:shadow-lg
-            transition-all duration-200
-            disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100
-          "
-        >
+        <button type="submit" onClick={handleSubmit} disabled={loading} className={`${btnPrimary} w-full`}>
           {loading ? (
             <>
-              <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+              <div className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
               Guardando...
             </>
           ) : (
             <>
-              <Save className="w-5 h-5" />
+              <Save className="h-4 w-4" />
               Crear plan
             </>
           )}
         </button>
-      </div>
+      </section>
 
       {/* Botón Volver */}
-      <div className="from-orange-100 via-orange-50/20 to-orange-100  flex flex-col items-center">
-        <div className="h-0.5 w-10/12 bg-linear-to-r from-orange-100 via-orange-500 to-orange-100 rounded-full mb-4" />
-        <div className="flex flex-col sm:flex-row justify-center items-center ">
-          <button
-            onClick={() => router.back()}
-            className="
-              w-full sm:w-auto
-              px-6 py-2.5
-              rounded-xl
-              bg-linear-to-r from-orange-500 to-orange-600
-              text-white
-              font-medium
-              shadow-md
-              hover:scale-[1.02]
-              transition-all
-              duration-200
-              cursor-pointer
-            "
-          >
-            Volver
-          </button>
-        </div>
+      <div className="flex flex-col gap-3 border-t border-slate-200 pt-6 sm:flex-row sm:justify-start">
+        <button onClick={() => router.back()} className={btnSubtle}>
+          Volver
+        </button>
       </div>
     </div>
   );

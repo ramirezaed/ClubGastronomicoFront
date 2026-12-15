@@ -1,13 +1,15 @@
-"use client";
+import { Inter } from "next/font/google";
+import { DashboardLayout } from "@/app/components/DashboardLayout";
 
-import { EmployeeSideBar } from "@/app/components/employee/employeeSidebar";
-export default function AuthLayout({ children }: { children: React.ReactNode }) {
+const inter = Inter({
+  subsets: ["latin"],
+  display: "swap",
+});
+
+export default function EmployeeLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen flex flex-col text-gray-900 antialiased">
-      <div className="flex flex-1 pt-1">
-        <EmployeeSideBar />
-        <main className="flex-1 ml-0 lg:ml-64 overflow-y-auto">{children}</main>
-      </div>
+    <div className={`${inter.className} admin-scroll min-h-screen bg-[#F3F5F9] text-slate-900`}>
+      <DashboardLayout role="employee">{children}</DashboardLayout>
     </div>
   );
 }

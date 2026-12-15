@@ -147,7 +147,7 @@ export default function MenuPage() {
                 <th className={`${thClass} w-28 text-right`}>Precio</th>
                 <th className={`${thClass} w-20 text-center`}>Stock</th>
                 <th className={`${thClass} w-24 text-center`}>Estado</th>
-                <th className={`${thClass} w-32 text-right`}>Acciones</th>
+                <th className={`${thClass} w-32 text-center`}>Acciones</th>
               </tr>
             </thead>
 

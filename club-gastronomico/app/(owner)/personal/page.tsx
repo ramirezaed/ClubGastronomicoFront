@@ -65,13 +65,7 @@ export default function Users() {
   }, [searchTerm, filter, users]);
 
   if (loading) {
-    return (
-      <LoadingState
-        theme="admin"
-        title="Cargando empleados"
-        description="Espere un momento por favor"
-      />
-    );
+    return <LoadingState theme="admin" title="Cargando empleados" description="Espere un momento por favor" />;
   }
   if (error) {
     return <ErrorState theme="admin" title={error} onRetry={loadUsers} />;
@@ -140,7 +134,7 @@ export default function Users() {
                 <th className={thClass}>Empresa</th>
                 <th className={thClass}>Rol</th>
                 <th className={`${thClass} text-center`}>Estado</th>
-                <th className={`${thClass} text-right`}>Acciones</th>
+                <th className={`${thClass} text-center`}>Acciones</th>
               </tr>
             </thead>
 
@@ -164,7 +158,10 @@ export default function Users() {
                     </span>
                   </td>
                   <td className={`${tdClass} text-right`}>
-                    <Link href={`/personal/${user.id}`} className={btnGhost}>
+                    <Link
+                      href={`/personal/${user.id}`}
+                      className={`${btnGhost} inline-flex items-center gap-1.5 whitespace-nowrap px-2.5 py-1.5 text-xs`}
+                    >
                       <Eye className="w-3.5 h-3.5" />
                       Ver detalle
                     </Link>

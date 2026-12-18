@@ -14,6 +14,7 @@ import {
   ChevronDown,
   UserCircle,
   BarChart3,
+  CreditCard,
 } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { useAuth } from "@/hook/useAuth";
@@ -40,6 +41,12 @@ export function OwnerSideBar() {
 
   const menuItems = [
     {
+      label: "Empresa",
+      icon: Building2,
+      href: "/mi-empresa",
+      active: pathname === "/mi-empresa" || pathname?.startsWith("/mi-empresa/"),
+    },
+    {
       label: "Informes",
       icon: BarChart3,
       href: "/dashboard",
@@ -62,6 +69,12 @@ export function OwnerSideBar() {
       icon: Tag,
       href: "/categorias",
       active: pathname === "/categorias" || pathname?.startsWith("/categorias/"),
+    },
+    {
+      label: "Planes disponibles",
+      icon: CreditCard,
+      href: "/planes-disponibles",
+      active: pathname === "/planes-disponibles" || pathname?.startsWith("/planes-disponibles/"),
     },
   ];
 

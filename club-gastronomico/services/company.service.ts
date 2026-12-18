@@ -3,6 +3,8 @@ import {
   Company,
   getCompaniesParams,
   PaginationResponse,
+  RegisterCompanyPayload,
+  RegisterCompanyResponse,
   softDeleteCompany,
 } from "@/types/company.types";
 import api from "@/lib/axios";
@@ -44,5 +46,10 @@ export async function searchCompany(name?: string): Promise<Company[]> {
 
 export async function meCompany(): Promise<Company> {
   const { data } = await api.get<Company>(`/company/me`);
+  return data;
+}
+
+export async function registerCompany(payload: RegisterCompanyPayload): Promise<RegisterCompanyResponse> {
+  const { data } = await api.post<RegisterCompanyResponse>(`/company`, payload);
   return data;
 }

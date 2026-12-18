@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { useReports } from "@/hook/useReports";
 import { useCompany } from "@/hook/useCompany";
+import { useOwnerCompany } from "@/hook/useOwnerCompany";
+import { CompanyRequiredState } from "@/app/components/owner/CompanyRequiredState";
 import { ErrorState } from "@/app/components/ui/errorState";
 import { TrendingUp, Trophy, Clock, XCircle, BarChart3, ArrowUpDown } from "lucide-react";
 import { ReportsTabs } from "@/app/components/reports/ReportsTabs";
@@ -41,14 +43,17 @@ export default function Reports() {
   } = useReports();
 
   const { company, loading: loadingPlan, error: errorPlan, fetchMeCompany } = useCompany();
+  const { loading: companyLoading, hasCompany } = useOwnerCompany();
 
   const today = new Date().toISOString().split("T")[0];
   const [activeTab, setActiveTab] = useState<TabId>("ventas");
 
   // 1) Traer la company del usuario autenticado (para leer el plan)
   useEffect(() => {
+    if (companyLoading || !hasCompany) return;
+
     fetchMeCompany();
-  }, [fetchMeCompany]);
+  }, [fetchMeCompany, companyLoading, hasCompany]);
 
   const planName = company?.subscription_plan?.name ?? null;
 
@@ -150,6 +155,25 @@ export default function Reports() {
   const handleCancellationsAnalysisSearch = async (dateFrom: string, dateTo: string) => {
     await fetchCancellationsAnalysis(dateFrom, dateTo);
   };
+
+  if (companyLoading) {
+    return (
+      <LoadingState
+        theme="admin"
+        title="Verificando empresa"
+        description="Espere un momento por favor"
+      />
+    );
+  }
+
+  if (!hasCompany) {
+    return (
+      <CompanyRequiredState
+        subtitle="Necesitás una empresa registrada para ver los informes"
+        description="Para ver los informes de ventas primero tenés que registrar los datos de tu empresa."
+      />
+    );
+  }
 
   if (loadingPlan) {
     return <LoadingState theme="admin" />;

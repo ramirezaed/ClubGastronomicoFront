@@ -5,8 +5,25 @@ import { JWT } from "next-auth/jwt";
 
 import { loginRequest } from "@/services/auth.service";
 
+interface AccessTokenPayload {
+  exp: number;
+  company_id: string | null;
+  role_name: string;
+}
+
+function decodeTokenPayload(accessToken: string): AccessTokenPayload {
+  const encodedPayload = accessToken.split(".")[1] ?? "";
+  const base64 = encodedPayload.replace(/-/g, "+").replace(/_/g, "/");
+
+  return JSON.parse(Buffer.from(base64, "base64").toString());
+}
+
+function getTokenPayload(accessToken: string): AccessTokenPayload {
+  return decodeTokenPayload(accessToken);
+}
+
 function getTokenExpiration(accessToken: string): number {
-  const payload = JSON.parse(Buffer.from(accessToken.split(".")[1], "base64").toString());
+  const payload = getTokenPayload(accessToken);
 
   return payload.exp * 1000;
 }
@@ -23,7 +40,7 @@ async function refreshAccessToken(token: JWT): Promise<JWT> {
       accessTokenExpires: expiration,
       error: undefined,
     };
-  } catch (error) {
+  } catch {
     return {
       ...token,
       error: "RefreshAccessTokenError",
@@ -71,7 +88,24 @@ export const authOptions: NextAuthOptions = {
   ],
 
   callbacks: {
-    async jwt({ token, user }) {
+    async jwt({ token, user, trigger, session }) {
+      if (trigger === "update" && session?.refresh) {
+        const refreshedToken = await refreshAccessToken(token);
+        if (refreshedToken.error || !refreshedToken.accessToken) {
+          return refreshedToken;
+        }
+
+        const payload = getTokenPayload(refreshedToken.accessToken);
+        return {
+          ...refreshedToken,
+          user: {
+            ...token.user,
+            company_id: payload.company_id ?? null,
+            role_name: payload.role_name ?? token.user.role_name,
+          },
+        };
+      }
+
       if (user) {
         const expiration = getTokenExpiration(user.accessToken);
         token.user = {

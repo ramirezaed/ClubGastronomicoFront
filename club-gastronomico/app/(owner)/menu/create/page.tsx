@@ -6,6 +6,9 @@ import { ArrowLeft, Package, ChevronDown, ChevronUp, CheckCircle } from "lucide-
 
 import { useMenuItems } from "@/hook/useMenuItem";
 import { useCategoryGetAll } from "@/hook/category/UseCategoriesGetAlL";
+import { useOwnerCompany } from "@/hook/useOwnerCompany";
+import { CompanyRequiredState } from "@/app/components/owner/CompanyRequiredState";
+import { LoadingState } from "@/app/components/ui/loandigstate";
 import { createMenu } from "@/types/menu.types";
 import { categoryResponse } from "@/types/category.types";
 import { PageHeader, btnSubtle, cardClass } from "@/app/components/admin/ui";
@@ -15,6 +18,7 @@ export default function CreateItemsPage() {
 
   const { registerItems, loading } = useMenuItems();
   const { getAllCategories, loading: categoriesLoading } = useCategoryGetAll();
+  const { loading: companyLoading, hasCompany } = useOwnerCompany();
 
   const [categories, setCategories] = useState<categoryResponse[]>([]);
   const [showDropdown, setShowDropdown] = useState(false);
@@ -33,6 +37,8 @@ export default function CreateItemsPage() {
 
   // Obtener categorías
   useEffect(() => {
+    if (companyLoading || !hasCompany) return;
+
     const loadCategories = async () => {
       const response = await getAllCategories();
       if (response?.data) {
@@ -40,7 +46,26 @@ export default function CreateItemsPage() {
       }
     };
     loadCategories();
-  }, [getAllCategories]);
+  }, [getAllCategories, companyLoading, hasCompany]);
+
+  if (companyLoading) {
+    return (
+      <LoadingState
+        theme="admin"
+        title="Verificando empresa"
+        description="Espere un momento por favor"
+      />
+    );
+  }
+
+  if (!hasCompany) {
+    return (
+      <CompanyRequiredState
+        subtitle="Necesitás una empresa registrada para crear productos"
+        description="Para crear productos del menú primero tenés que registrar los datos de tu empresa."
+      />
+    );
+  }
 
   // Cambiar valores del formulario
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {

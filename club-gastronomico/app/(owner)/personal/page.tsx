@@ -3,6 +3,8 @@
 import { ErrorState } from "@/app/components/ui/errorState";
 import { LoadingState } from "@/app/components/ui/loandigstate";
 import { useUsers } from "@/hook/useUsers";
+import { useOwnerCompany } from "@/hook/useOwnerCompany";
+import { CompanyRequiredState } from "@/app/components/owner/CompanyRequiredState";
 import { Eye, Search, Users as UsersIcon, Plus } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -26,6 +28,7 @@ interface FilterState {
 
 export default function Users() {
   const { users, loading, pageLoading, error, fetchUser, search, goToPage, pagination } = useUsers();
+  const { loading: companyLoading, hasCompany } = useOwnerCompany();
   const [searchTerm, setSearchTerm] = useState("");
   const [filteredUsers, setFilteredUsers] = useState(users);
   const [filter, setFilter] = useState<FilterState>({
@@ -33,8 +36,10 @@ export default function Users() {
   });
 
   useEffect(() => {
+    if (companyLoading || !hasCompany) return;
+
     fetchUser();
-  }, [fetchUser]);
+  }, [fetchUser, companyLoading, hasCompany]);
 
   const loadUsers = () => {
     fetchUser();
@@ -63,6 +68,25 @@ export default function Users() {
 
     setFilteredUsers(filtered);
   }, [searchTerm, filter, users]);
+
+  if (companyLoading) {
+    return (
+      <LoadingState
+        theme="admin"
+        title="Verificando empresa"
+        description="Espere un momento por favor"
+      />
+    );
+  }
+
+  if (!hasCompany) {
+    return (
+      <CompanyRequiredState
+        subtitle="Necesitás una empresa registrada para gestionar el personal"
+        description="Para ver y gestionar el personal primero tenés que registrar los datos de tu empresa."
+      />
+    );
+  }
 
   if (loading) {
     return <LoadingState theme="admin" title="Cargando empleados" description="Espere un momento por favor" />;

@@ -11,7 +11,7 @@ const ROLE_HOME: Record<Role, string> = {
 
 const ROLE_PREFIXES: Record<Role, string[]> = {
   SuperAdmin: ["/users", "/companies", "/plans"],
-  owner: ["/dashboard", "/categories", "/employees", "/reports"],
+  owner: ["/dashboard", "/categories", "/employees", "/reports", "/mi-empresa", "/planes-disponibles"],
   employee: ["/orders", "/register-order"],
 };
 
@@ -80,6 +80,8 @@ export const config = {
     "/companies/:path*",
     "/plans/:path*",
     "/dashboard/:path*",
+    "/mi-empresa/:path*",
+    "/planes-disponibles/:path*",
     "/menu/:path*",
     "/categories/:path*",
     "/employees/:path*",

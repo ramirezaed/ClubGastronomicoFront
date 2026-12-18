@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { useUser } from "@/hook/useUser";
 import {
@@ -31,7 +32,7 @@ import {
 } from "@/app/components/admin/ui";
 
 export function ProfileView() {
-  const { status } = useSession();
+  const { data: session, status } = useSession();
 
   const { profile, loading, error, meProfile, updateProfile } = useUser();
   const { updatePassword } = useAuth();
@@ -279,6 +280,11 @@ export function ProfileView() {
                     <div className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-800">
                       {profile.company?.name || "No asignada"}
                     </div>
+                    {!profile.company && session?.user.role_name === "owner" && (
+                      <Link href="/mi-empresa" className={`${btnPrimary} mt-2 w-fit`}>
+                        Registrar empresa
+                      </Link>
+                    )}
                   </div>
 
                   {/* Sucursal */}

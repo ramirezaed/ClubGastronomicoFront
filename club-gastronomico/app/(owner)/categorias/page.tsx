@@ -2,8 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { useCategoryGetAll } from "@/hook/category/UseCategoriesGetAlL";
+import { useOwnerCompany } from "@/hook/useOwnerCompany";
+import { CompanyRequiredState } from "@/app/components/owner/CompanyRequiredState";
 import { categoryResponse } from "@/types/category.types";
-import { Search, Package, Eye, Plus, Tag } from "lucide-react";
+import { Search, Package, Eye, Plus, Tag, Building2 } from "lucide-react";
 import { ErrorState } from "@/app/components/ui/errorState";
 import Link from "next/link";
 import { LoadingState } from "@/app/components/ui/loandigstate";
@@ -24,6 +26,7 @@ interface FilterState {
 
 export default function CategoriesPage() {
   const { loading, error, getAllCategories } = useCategoryGetAll();
+  const { loading: companyLoading, hasCompany } = useOwnerCompany();
   const [categories, setCategories] = useState<categoryResponse[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [filteredCategories, setFilteredCategories] = useState<categoryResponse[]>([]);
@@ -33,6 +36,8 @@ export default function CategoriesPage() {
 
   // Cargar datos iniciales
   useEffect(() => {
+    if (companyLoading || !hasCompany) return;
+
     const fetchCategories = async () => {
       const response = await getAllCategories();
       if (response?.data) {
@@ -40,7 +45,7 @@ export default function CategoriesPage() {
       }
     };
     fetchCategories();
-  }, [getAllCategories]);
+  }, [getAllCategories, companyLoading, hasCompany]);
 
   // Filtrar categorías por búsqueda y estado
   useEffect(() => {
@@ -60,6 +65,25 @@ export default function CategoriesPage() {
 
     setFilteredCategories(filtered);
   }, [searchTerm, filter, categories]);
+
+  if (companyLoading) {
+    return (
+      <LoadingState
+        theme="admin"
+        title="Verificando empresa"
+        description="Espere un momento por favor"
+      />
+    );
+  }
+
+  if (!hasCompany) {
+    return (
+      <CompanyRequiredState
+        subtitle="Necesitás una empresa registrada para ver las categorías"
+        description="Para gestionar las categorías primero tenés que registrar los datos de tu empresa."
+      />
+    );
+  }
 
   if (loading) {
     return (
@@ -89,10 +113,17 @@ export default function CategoriesPage() {
         title="Categorías"
         subtitle="Organiza los productos de tu carta por categorías"
         actions={
-          <Link href="/categorias/create" className={btnPrimary}>
-            <Plus className="w-4 h-4" />
-            Agregar categoría
-          </Link>
+          hasCompany ? (
+            <Link href="/categorias/create" className={btnPrimary}>
+              <Plus className="w-4 h-4" />
+              Agregar categoría
+            </Link>
+          ) : (
+            <Link href="/mi-empresa" className={btnPrimary}>
+              <Building2 className="w-4 h-4" />
+              Registrar empresa
+            </Link>
+          )
         }
       />
 

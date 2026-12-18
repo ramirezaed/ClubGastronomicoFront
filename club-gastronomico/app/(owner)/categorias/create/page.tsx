@@ -4,16 +4,39 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Package, CheckCircle } from "lucide-react";
 import { useCreateCategory } from "@/hook/category/UseCreateCategory";
+import { useOwnerCompany } from "@/hook/useOwnerCompany";
+import { CompanyRequiredState } from "@/app/components/owner/CompanyRequiredState";
+import { LoadingState } from "@/app/components/ui/loandigstate";
 import { PageHeader, btnSubtle, cardClass } from "@/app/components/admin/ui";
 
 export default function CreateCategoryPage() {
   const router = useRouter();
 
   const { createCa, loading } = useCreateCategory();
+  const { loading: companyLoading, hasCompany } = useOwnerCompany();
 
   const [name, setName] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
+
+  if (companyLoading) {
+    return (
+      <LoadingState
+        theme="admin"
+        title="Verificando empresa"
+        description="Espere un momento por favor"
+      />
+    );
+  }
+
+  if (!hasCompany) {
+    return (
+      <CompanyRequiredState
+        subtitle="Necesitás una empresa registrada para crear categorías"
+        description="Para crear categorías primero tenés que registrar los datos de tu empresa."
+      />
+    );
+  }
 
   // Enviar formulario
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {

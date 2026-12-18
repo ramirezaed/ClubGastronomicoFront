@@ -38,3 +38,17 @@ export interface activateDeactivateCompany {
 export interface softDeleteCompany {
   message: string;
 }
+
+export interface RegisterCompanyPayload {
+  name: string;
+  phone: string;
+}
+
+export interface RegisterCompanyResponse {
+  id: string;
+  owner_id: string;
+  subscription_plan: string;
+  name: string;
+  phone: string;
+  is_active: boolean;
+}

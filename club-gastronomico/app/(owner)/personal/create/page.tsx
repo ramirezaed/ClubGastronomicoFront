@@ -4,11 +4,15 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, UserPlus, CheckCircle, Eye, EyeOff } from "lucide-react";
 import { useUser } from "@/hook/useUser"; // Ajusta la ruta según tu proyecto
+import { useOwnerCompany } from "@/hook/useOwnerCompany";
+import { CompanyRequiredState } from "@/app/components/owner/CompanyRequiredState";
+import { LoadingState } from "@/app/components/ui/loandigstate";
 import { PageHeader, btnSubtle, cardClass } from "@/app/components/admin/ui";
 
 export default function CreateUserPage() {
   const router = useRouter();
   const { addEmployee, loading: pageLoading } = useUser();
+  const { loading: companyLoading, hasCompany } = useOwnerCompany();
 
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -21,6 +25,25 @@ export default function CreateUserPage() {
     email: "",
     password: "",
   });
+
+  if (companyLoading) {
+    return (
+      <LoadingState
+        theme="admin"
+        title="Verificando empresa"
+        description="Espere un momento por favor"
+      />
+    );
+  }
+
+  if (!hasCompany) {
+    return (
+      <CompanyRequiredState
+        subtitle="Necesitás una empresa registrada para agregar personal"
+        description="Para agregar usuarios a tu equipo primero tenés que registrar los datos de tu empresa."
+      />
+    );
+  }
 
   // Cambiar valores del formulario
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {

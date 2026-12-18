@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { useAuth } from "@/hook/useAuth";
-import { LogIn, Eye, EyeOff, Loader2 } from "lucide-react";
+import { LogIn, Eye, EyeOff } from "lucide-react";
 import { AuthCard } from "@/app/components/auth/authcard";
 import { AuthBackground } from "@/app/components/auth/authBackground";
 
@@ -26,16 +26,16 @@ export default function LoginPage() {
   }, [status, router]);
 
   // 2. Mientras verifica, mostrar un loader para evitar el parpadeo del formulario
-  if (status === "loading" || status === "authenticated") {
-    return (
-      <AuthBackground>
-        <div className="flex flex-col items-center justify-center p-8">
-          <Loader2 className="w-8 h-8 animate-spin text-orange-500" />
-          <p className="mt-4 text-gray-500">Verificando sesión...</p>
-        </div>
-      </AuthBackground>
-    );
-  }
+  // if (status === "loading" || status === "authenticated") {
+  //   return (
+  //     <LoadingBackground>
+  //       <div className="flex flex-col items-center justify-center p-8">
+  //         <Loader2 className="w-8 h-8 animate-spin text-orange-500" />
+  //         <p className="mt-4 text-gray-500">Verificando sesión...</p>
+  //       </div>
+  //     </LoadingBackground>
+  //   );
+  // }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

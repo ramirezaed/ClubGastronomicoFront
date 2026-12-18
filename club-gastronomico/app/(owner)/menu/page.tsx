@@ -2,8 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { useMenu } from "@/hook/useMenu";
+import { useOwnerCompany } from "@/hook/useOwnerCompany";
+import { CompanyRequiredState } from "@/app/components/owner/CompanyRequiredState";
 import { getItemsParams, MenuItem } from "@/types/menu.types";
-import { Search, Package, AlertCircle, Eye, Plus, UtensilsCrossed } from "lucide-react";
+import { Search, Package, AlertCircle, Eye, Plus, UtensilsCrossed, Building2 } from "lucide-react";
 import Pagination from "@/app/components/ui/pagination";
 import { ErrorState } from "@/app/components/ui/errorState";
 import Link from "next/link";
@@ -26,6 +28,7 @@ interface FilterState {
 
 export default function MenuPage() {
   const { menu, loading, pageLoading, error, fetchMenu, goToPage, pagination } = useMenu();
+  const { loading: companyLoading, hasCompany } = useOwnerCompany();
   const [searchTerm, setSearchTerm] = useState("");
   const [filteredMenu, setFilteredMenu] = useState<MenuItem[]>([]);
   const [filter, setFilter] = useState<FilterState>({
@@ -34,10 +37,12 @@ export default function MenuPage() {
 
   // Cargar datos iniciales
   useEffect(() => {
+    if (companyLoading || !hasCompany) return;
+
     const params: getItemsParams = {};
     if (filter.is_active !== "") params.is_active = filter.is_active === "true";
     fetchMenu(params);
-  }, [fetchMenu, filter]);
+  }, [fetchMenu, filter, companyLoading, hasCompany]);
 
   // Filtrar menú por búsqueda
   useEffect(() => {
@@ -73,6 +78,25 @@ export default function MenuPage() {
     return "text-emerald-600";
   };
 
+  if (companyLoading) {
+    return (
+      <LoadingState
+        theme="admin"
+        title="Verificando empresa"
+        description="Espere un momento por favor"
+      />
+    );
+  }
+
+  if (!hasCompany) {
+    return (
+      <CompanyRequiredState
+        subtitle="Necesitás una empresa registrada para ver el menú"
+        description="Para gestionar los productos del menú primero tenés que registrar los datos de tu empresa."
+      />
+    );
+  }
+
   if (loading) {
     return <LoadingState theme="admin" title="Cargando menu" description="Espere un momento por favor" />;
   }
@@ -88,10 +112,17 @@ export default function MenuPage() {
         title="Menú"
         subtitle="Administra los productos, precios y stock de tu carta"
         actions={
-          <Link href="/menu/create" className={btnPrimary}>
-            <Plus className="w-4 h-4" />
-            Agregar producto
-          </Link>
+          hasCompany ? (
+            <Link href="/menu/create" className={btnPrimary}>
+              <Plus className="w-4 h-4" />
+              Agregar producto
+            </Link>
+          ) : (
+            <Link href="/mi-empresa" className={btnPrimary}>
+              <Building2 className="w-4 h-4" />
+              Registrar empresa
+            </Link>
+          )
         }
       />
 

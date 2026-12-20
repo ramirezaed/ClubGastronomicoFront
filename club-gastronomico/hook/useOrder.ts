@@ -1,6 +1,7 @@
 import { cancelar, changeStatus, getById, Register } from "@/services/order.service";
 import { CancelOrderPayload, Order, RegisterOrder } from "@/types/ordertypes";
 import { useCallback, useState } from "react";
+import { setLayout } from "recharts/types/state/layoutSlice";
 
 export const useOrder = () => {
   const [loading, setLoading] = useState(false);
@@ -43,6 +44,7 @@ export const useOrder = () => {
   };
 
   const RegisterNewOrder = async (params: RegisterOrder) => {
+    setLoading(true);
     setError(null);
     try {
       const response = await Register(params);
@@ -50,6 +52,8 @@ export const useOrder = () => {
       return response;
     } catch (error) {
       setError(error instanceof Error ? error.message : "error al registrar nuevo pedido");
+    } finally {
+      setLoading(false);
     }
   };
 

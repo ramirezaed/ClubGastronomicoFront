@@ -21,21 +21,9 @@ export default function LoginPage() {
   // 1. Redirigir si ya está autenticado
   useEffect(() => {
     if (status === "authenticated") {
-      router.push("/"); // Cambia "/" por tu ruta de dashboard (ej: "/orders")
+      router.push("/");
     }
   }, [status, router]);
-
-  // 2. Mientras verifica, mostrar un loader para evitar el parpadeo del formulario
-  // if (status === "loading" || status === "authenticated") {
-  //   return (
-  //     <LoadingBackground>
-  //       <div className="flex flex-col items-center justify-center p-8">
-  //         <Loader2 className="w-8 h-8 animate-spin text-orange-500" />
-  //         <p className="mt-4 text-gray-500">Verificando sesión...</p>
-  //       </div>
-  //     </LoadingBackground>
-  //   );
-  // }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -44,7 +32,6 @@ export default function LoginPage() {
 
     try {
       await login(form);
-      // Opcional: router.push("/") si tu hook no lo hace internamente
     } catch {
       setError("Email o contraseña incorrectos");
       setIsLoading(false);
@@ -55,13 +42,12 @@ export default function LoginPage() {
     <AuthBackground>
       <AuthCard icon={LogIn} title="Bienvenido" subtitle="Inicia sesión en tu cuenta">
         <form onSubmit={handleSubmit} className="space-y-4">
-          {/* ... Tus inputs se mantienen igual ... */}
           <div>
             <input
               type="email"
               value={form.email}
               onChange={(e) => setForm({ ...form, email: e.target.value })}
-              className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none transition bg-gray-50"
+              className="w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
               placeholder="Correo electrónico"
               required
             />
@@ -72,27 +58,27 @@ export default function LoginPage() {
               type={showPassword ? "text" : "password"}
               value={form.password}
               onChange={(e) => setForm({ ...form, password: e.target.value })}
-              className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none transition bg-gray-50 pr-12"
+              className="w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 pr-12 text-sm text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
               placeholder="Contraseña"
               required
             />
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition"
+              className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 transition-colors hover:text-slate-600"
             >
               {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>
           </div>
 
           <div className="flex justify-end">
-            <Link href="/forgot-password" className="text-sm text-orange-600 hover:text-orange-700 transition">
+            <Link href="/forgot-password" className="text-sm text-blue-600 transition-colors hover:text-blue-700">
               ¿Olvidaste tu contraseña?
             </Link>
           </div>
 
           {error && (
-            <div className="bg-red-50 border border-red-200 text-red-600 p-3 rounded-xl text-sm text-center">
+            <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-center text-sm text-red-700">
               {error}
             </div>
           )}
@@ -100,11 +86,11 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full bg-linear-to-r from-orange-500 to-orange-600 cursor-pointer text-white py-2.5 rounded-xl font-semibold hover:from-orange-600 hover:to-orange-700 transition transform hover:scale-[1.02] disabled:opacity-50 disabled:cursor-not-allowed shadow-md"
+            className="w-full cursor-pointer rounded-lg bg-blue-600 py-2.5 font-semibold text-white shadow-sm transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isLoading ? (
               <div className="flex items-center justify-center gap-2">
-                <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                <div className="h-5 w-5 animate-spin rounded-full border-2 border-white border-t-transparent" />
                 <span>Ingresando...</span>
               </div>
             ) : (
@@ -114,9 +100,9 @@ export default function LoginPage() {
         </form>
 
         <div className="mt-6 text-center">
-          <p className="text-gray-600 text-sm">
+          <p className="text-sm text-slate-600">
             ¿No tienes una cuenta?{" "}
-            <Link href="/register" className="text-orange-600 font-semibold hover:text-orange-700 transition">
+            <Link href="/register" className="font-semibold text-blue-600 transition-colors hover:text-blue-700">
               Regístrate
             </Link>
           </p>

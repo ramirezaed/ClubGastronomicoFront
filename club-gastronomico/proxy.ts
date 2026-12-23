@@ -10,9 +10,9 @@ const ROLE_HOME: Record<Role, string> = {
 };
 
 const ROLE_PREFIXES: Record<Role, string[]> = {
-  SuperAdmin: ["/users", "/companies", "/plans"],
+  SuperAdmin: ["/users", "/companies", "/plans", "/plan-requests"],
   owner: ["/dashboard", "/categories", "/employees", "/reports", "/mi-empresa", "/planes-disponibles"],
-  employee: ["/orders", "/register-order"],
+  employee: ["/orders", "/register-order", "/cash-closure"],
 };
 
 export default withAuth(
@@ -88,5 +88,7 @@ export const config = {
     "/reports/:path*",
     "/orders/:path*",
     "/register-order/:path*",
+    "/cash-closure/:path*",
+    "/plan-requests/:path*",
   ],
 };

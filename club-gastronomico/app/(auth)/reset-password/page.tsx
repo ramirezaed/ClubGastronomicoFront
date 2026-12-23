@@ -21,7 +21,7 @@ function ResetPasswordContent() {
         <div className="mt-6 text-center">
           <Link
             href="/forgot-password"
-            className="inline-flex items-center gap-2 text-sm text-orange-600 hover:text-orange-700 transition"
+            className="inline-flex items-center gap-2 text-sm text-blue-600 transition-colors hover:text-blue-700"
           >
             Solicitar nuevo enlace de recuperación
           </Link>
@@ -40,7 +40,7 @@ export default function ResetPasswordPage() {
         <Suspense
           fallback={
             <div className="flex justify-center py-8">
-              <div className="w-8 h-8 border-2 border-orange-500 border-t-transparent rounded-full animate-spin" />
+              <div className="w-8 h-8 border-2 border-blue-600 border-t-transparent rounded-full animate-spin" />
             </div>
           }
         >

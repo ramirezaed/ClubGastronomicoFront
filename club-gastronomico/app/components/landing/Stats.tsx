@@ -13,7 +13,7 @@ export default function Stats() {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
           {stats.map((stat, idx) => (
             <div key={idx}>
-              <div className="text-4xl font-bold text-orange-600 mb-2">
+              <div className="text-4xl font-bold text-[#1E88E5] mb-2">
                 {stat.number}
               </div>
               <div className="text-gray-600">{stat.label}</div>

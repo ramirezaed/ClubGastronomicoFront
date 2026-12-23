@@ -1,24 +1,36 @@
 "use client";
 
 import { useState } from "react";
-import { TrendingUp, TrendingDown, Trophy, Crown, Medal, XCircle, Package } from "lucide-react";
+import { Loader2, TrendingUp, TrendingDown, Trophy, Crown, Medal, XCircle, Package, ArrowUpDown } from "lucide-react";
 import { getTopAndLeastResponse } from "@/types/reports.types";
+import {
+  EmptyReportState,
+  ReportDateField,
+  reportButtonClass,
+  reportCardClass,
+  reportFieldLabelClass,
+} from "@/app/components/reports/reportUi";
 
 interface TopAndLeastProps {
   data: getTopAndLeastResponse | null;
   loading?: boolean;
-  onSearch?: (fromDate: string, toDate: string) => void;
+  onSearch?: (fromDate: string, toDate: string) => void | Promise<void>;
   today?: string;
 }
 
 export function TopAndLeastReport({ data, loading, onSearch, today }: TopAndLeastProps) {
   const [dateFrom, setDateFrom] = useState(today || "");
   const [dateTo, setDateTo] = useState(today || "");
+  const [searching, setSearching] = useState(false);
 
-  const handleSearch = (e: React.FormEvent) => {
+  const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (onSearch && dateFrom && dateTo) {
-      onSearch(dateFrom, dateTo);
+    if (!onSearch || !dateFrom || !dateTo || searching) return;
+    setSearching(true);
+    try {
+      await onSearch(dateFrom, dateTo);
+    } finally {
+      setSearching(false);
     }
   };
 
@@ -26,29 +38,18 @@ export function TopAndLeastReport({ data, loading, onSearch, today }: TopAndLeas
   const getRankIcon = (index: number) => {
     switch (index) {
       case 0:
-        return <Crown className="w-5 h-5 text-yellow-500" />;
+        return <Crown className="h-4 w-4 text-amber-500" />;
       case 1:
-        return <Medal className="w-5 h-5 text-gray-400" />;
+        return <Medal className="h-4 w-4 text-slate-400" />;
       case 2:
-        return <Medal className="w-5 h-5 text-amber-600" />;
+        return <Medal className="h-4 w-4 text-amber-600" />;
       default:
         return (
-          <span className="w-5 h-5 flex items-center justify-center text-xs font-bold text-slate-400">{index + 1}</span>
+          <span className="flex h-4 w-4 items-center justify-center text-xs font-bold text-slate-400">
+            {index + 1}
+          </span>
         );
     }
-  };
-
-  // Obtener color de categoría
-  const getCategoryColor = (category: string) => {
-    const colors: Record<string, string> = {
-      Bebidas: "bg-blue-100 text-blue-700",
-      Lomitos: "bg-amber-100 text-amber-700",
-      Hamburguesas: "bg-red-100 text-red-700",
-      Pizzas: "bg-yellow-100 text-yellow-700",
-      Empanadas: "bg-green-100 text-green-700",
-      Postres: "bg-purple-100 text-purple-700",
-    };
-    return colors[category] || "bg-gray-100 text-gray-700";
   };
 
   // Formatear número con separadores de miles
@@ -58,188 +59,232 @@ export function TopAndLeastReport({ data, loading, onSearch, today }: TopAndLeas
 
   if (loading) {
     return (
-      <div className="bg-white rounded-xl border border-slate-200 p-6">
+      <section className={`${reportCardClass} p-5 sm:p-6`}>
         <div className="animate-pulse space-y-4">
-          <div className="h-8 bg-slate-200 rounded w-1/3"></div>
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div className="space-y-3">
-              <div className="h-6 bg-slate-200 rounded w-1/4"></div>
-              {[1, 2, 3, 4, 5].map((i) => (
-                <div key={i} className="h-12 bg-slate-200 rounded"></div>
-              ))}
-            </div>
-            <div className="space-y-3">
-              <div className="h-6 bg-slate-200 rounded w-1/4"></div>
-              {[1, 2, 3, 4, 5].map((i) => (
-                <div key={i} className="h-12 bg-slate-200 rounded"></div>
-              ))}
-            </div>
+          <div className="h-8 w-1/3 rounded bg-slate-200" />
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {[1, 2, 3, 4].map((i) => (
+              <div key={i} className="h-16 rounded-lg bg-slate-100" />
+            ))}
+          </div>
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+            <div className="h-64 rounded-lg bg-slate-100" />
+            <div className="h-64 rounded-lg bg-slate-100" />
           </div>
         </div>
-      </div>
+      </section>
     );
   }
 
   const topSellers = data?.top_sellers || [];
   const leastSellers = data?.least_sellers || [];
+  const maxTopQuantity = topSellers.reduce((max, item) => Math.max(max, item.total_quantity), 0);
+  const maxLeastQuantity = leastSellers.reduce((max, item) => Math.max(max, item.total_quantity), 0);
 
   return (
-    <div className="space-y-6">
-      {/* Barra de búsqueda */}
-      {onSearch && (
-        <div className="bg-white rounded-xl border border-slate-200 p-4">
-          <form onSubmit={handleSearch} className="flex flex-col sm:flex-row gap-3 items-end">
-            <div className="flex-1">
-              <label className="block text-xs font-medium text-slate-600 mb-1">Desde</label>
-              <input
-                type="date"
-                value={dateFrom}
-                onChange={(e) => setDateFrom(e.target.value)}
-                className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                required
-              />
-            </div>
-            <div className="flex-1">
-              <label className="block text-xs font-medium text-slate-600 mb-1">Hasta</label>
-              <input
-                type="date"
-                value={dateTo}
-                onChange={(e) => setDateTo(e.target.value)}
-                className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                required
-              />
-            </div>
-            <button
-              type="submit"
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:cursor-pointer hover:bg-blue-700 transition-colors whitespace-nowrap"
-            >
-              Buscar
-            </button>
-          </form>
-        </div>
-      )}
-
-      {/* Resumen */}
-      {topSellers.length > 0 || leastSellers.length > 0 ? (
-        <>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-linear-to-br from-emerald-50 to-emerald-100 rounded-xl p-4 border border-emerald-200">
-              <div className="flex items-center gap-2 mb-1">
-                <TrendingUp className="w-4 h-4 text-emerald-600" />
-                <span className="text-xs font-medium text-emerald-700 uppercase tracking-wider">Top Producto</span>
-              </div>
-              <p className="text-lg font-bold text-emerald-900 truncate">{topSellers[0]?.item_name || "N/A"}</p>
-              <p className="text-sm text-emerald-700">{topSellers[0]?.total_quantity || 0} unidades vendidas</p>
-            </div>
-
-            <div className="bg-linear-to-br from-red-50 to-red-100 rounded-xl p-4 border border-red-200">
-              <div className="flex items-center gap-2 mb-1">
-                <TrendingDown className="w-4 h-4 text-red-600" />
-                <span className="text-xs font-medium text-red-700 uppercase tracking-wider">Último Producto</span>
-              </div>
-              <p className="text-lg font-bold text-red-900 truncate">{leastSellers[0]?.item_name || "N/A"}</p>
-              <p className="text-sm text-red-700">{leastSellers[0]?.total_quantity || 0} unidades vendidas</p>
-            </div>
-
-            <div className="bg-linear-to-br from-blue-50 to-blue-100 rounded-xl p-4 border border-blue-200">
-              <div className="flex items-center gap-2 mb-1">
-                <Package className="w-4 h-4 text-blue-600" />
-                <span className="text-xs font-medium text-blue-700 uppercase tracking-wider">Total Productos</span>
-              </div>
-              <p className="text-2xl font-bold text-blue-900">{topSellers.length + leastSellers.length}</p>
-              <p className="text-sm text-blue-700">Entre más y menos vendidos</p>
-            </div>
-
-            <div className="bg-linear-to-br from-amber-50 to-amber-100 rounded-xl p-4 border border-amber-200">
-              <div className="flex items-center gap-2 mb-1">
-                <Trophy className="w-4 h-4 text-amber-600" />
-                <span className="text-xs font-medium text-amber-700 uppercase tracking-wider">Categoría Top</span>
-              </div>
-              <p className="text-lg font-bold text-amber-900 truncate">{topSellers[0]?.category_name || "N/A"}</p>
-              <p className="text-sm text-amber-700">Más vendida</p>
+    <section className={`${reportCardClass} flex h-full flex-col overflow-hidden`}>
+      <div className="flex flex-col gap-4 border-b border-slate-100 p-5 sm:p-6">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-indigo-100 bg-indigo-50">
+              <ArrowUpDown className="h-5 w-5 text-indigo-600" />
+            </span>
+            <div>
+              <h2 className="text-base font-semibold text-slate-900">Más y menos vendidos</h2>
+              <p className="mt-0.5 text-sm text-slate-500">Ranking de productos por unidades vendidas</p>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {/* Top Sellers */}
-            <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
-              <div className="bg-linear-to-r from-emerald-50 to-emerald-100/50 px-6 py-4 border-b border-emerald-200">
-                <div className="flex items-center gap-2">
-                  <TrendingUp className="w-5 h-5 text-emerald-600" />
-                  <h3 className="text-base font-semibold text-emerald-900">Productos Más Vendidos</h3>
-                  <span className="ml-auto text-xs text-emerald-700 bg-emerald-200 px-2 py-1 rounded-full">
-                    {topSellers.length} productos
-                  </span>
-                </div>
+          <span className="w-fit rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-600">
+            {topSellers.length + leastSellers.length} productos
+          </span>
+        </div>
+
+        {onSearch && (
+          <form onSubmit={handleSearch} className="flex flex-col gap-3 sm:flex-row sm:items-end">
+            <ReportDateField
+              label="Desde"
+              value={dateFrom}
+              max={today}
+              onChange={setDateFrom}
+              className="w-full sm:flex-1"
+            />
+            <ReportDateField
+              label="Hasta"
+              value={dateTo}
+              max={today}
+              onChange={setDateTo}
+              className="w-full sm:flex-1"
+            />
+            <button
+              type="submit"
+              disabled={searching}
+              className={`${reportButtonClass} w-full whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto`}
+            >
+              {searching && <Loader2 className="h-4 w-4 animate-spin" />}
+              {searching ? "Buscando..." : "Buscar"}
+            </button>
+          </form>
+        )}
+      </div>
+
+      {topSellers.length > 0 || leastSellers.length > 0 ? (
+        <>
+          {/* Resumen compacto */}
+          <div className="grid grid-cols-1 divide-y divide-slate-100 border-b border-slate-100 bg-slate-50/40 sm:grid-cols-2 lg:grid-cols-4 lg:divide-x lg:divide-y-0">
+            <div className="flex items-center gap-3 px-5 py-4 sm:px-6">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-emerald-100 bg-white">
+                <TrendingUp className="h-4 w-4 text-emerald-600" />
+              </span>
+              <div className="min-w-0">
+                <p className={reportFieldLabelClass}>Top producto</p>
+                <p className="mt-0.5 truncate text-sm font-semibold text-slate-800">
+                  {topSellers[0]?.item_name || "N/A"}
+                </p>
+                <p className="text-xs text-slate-500">{topSellers[0]?.total_quantity || 0} unidades vendidas</p>
               </div>
+            </div>
+
+            <div className="flex items-center gap-3 px-5 py-4 sm:px-6">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white">
+                <TrendingDown className="h-4 w-4 text-slate-600" />
+              </span>
+              <div className="min-w-0">
+                <p className={reportFieldLabelClass}>Último producto</p>
+                <p className="mt-0.5 truncate text-sm font-semibold text-slate-800">
+                  {leastSellers[0]?.item_name || "N/A"}
+                </p>
+                <p className="text-xs text-slate-500">{leastSellers[0]?.total_quantity || 0} unidades vendidas</p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3 px-5 py-4 sm:px-6">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-indigo-100 bg-white">
+                <Package className="h-4 w-4 text-indigo-600" />
+              </span>
+              <div className="min-w-0">
+                <p className={reportFieldLabelClass}>Total productos</p>
+                <p className="mt-0.5 text-sm font-semibold text-slate-800 tabular-nums">
+                  {topSellers.length + leastSellers.length}
+                </p>
+                <p className="text-xs text-slate-500">Entre más y menos vendidos</p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3 px-5 py-4 sm:px-6">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-emerald-100 bg-white">
+                <Trophy className="h-4 w-4 text-emerald-600" />
+              </span>
+              <div className="min-w-0">
+                <p className={reportFieldLabelClass}>Categoría top</p>
+                <p className="mt-0.5 truncate text-sm font-semibold text-slate-800">
+                  {topSellers[0]?.category_name || "N/A"}
+                </p>
+                <p className="text-xs text-slate-500">Más vendida</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 divide-y divide-slate-100 lg:grid-cols-2 lg:divide-x lg:divide-y-0">
+            {/* Top sellers */}
+            <div className="min-w-0">
+              <div className="flex items-center gap-2.5 border-b border-slate-100 px-5 py-4 sm:px-6">
+                <TrendingUp className="h-4 w-4 text-emerald-600" />
+                <h3 className="text-sm font-semibold text-slate-800">Productos más vendidos</h3>
+                <span className="ml-auto rounded-full border border-emerald-100 bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700">
+                  {topSellers.length} productos
+                </span>
+              </div>
+
               <div className="divide-y divide-slate-100">
                 {topSellers.length > 0 ? (
                   topSellers.map((item, index) => (
                     <div
                       key={item.menuItems_id}
-                      className="flex items-center gap-3 px-4 py-3 hover:bg-slate-50 transition-colors"
+                      className="flex items-center gap-3 px-5 py-3.5 transition-colors hover:bg-slate-50 sm:px-6"
                     >
-                      <div className="shrink-0 w-8 text-center">{getRankIcon(index)}</div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-slate-800 truncate">{item.item_name}</p>
-                        <div className="flex items-center gap-2 mt-0.5">
-                          <span className={`text-xs px-2 py-0.5 rounded-full ${getCategoryColor(item.category_name)}`}>
-                            {item.category_name}
-                          </span>
-                        </div>
+                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-100 bg-slate-50">
+                        {getRankIcon(index)}
                       </div>
-                      <div className="shrink-0 text-right">
-                        <p className="text-sm font-bold text-emerald-600">{formatNumber(item.total_quantity)}</p>
-                        <p className="text-xs text-slate-400">unidades</p>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-medium text-slate-800">{item.item_name}</p>
+                        <span className="mt-1 inline-flex rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-600">
+                          {item.category_name}
+                        </span>
+                      </div>
+                      <div className="relative w-24 shrink-0 rounded-md px-2 py-1 text-right">
+                        <div
+                          className="pointer-events-none absolute inset-y-0 right-0 rounded-md bg-emerald-50"
+                          style={{
+                            width: `${
+                              maxTopQuantity > 0
+                                ? Math.max(12, (item.total_quantity / maxTopQuantity) * 100)
+                                : 0
+                            }%`,
+                          }}
+                        />
+                        <p className="relative text-sm font-semibold text-emerald-700 tabular-nums">
+                          {formatNumber(item.total_quantity)}
+                        </p>
+                        <p className="relative text-[11px] text-slate-400">unidades</p>
                       </div>
                     </div>
                   ))
                 ) : (
-                  <div className="text-center py-8 text-slate-400">
-                    <p className="text-sm">No hay productos más vendidos</p>
+                  <div className="px-5 py-8 text-center text-sm text-slate-400">
+                    No hay productos más vendidos
                   </div>
                 )}
               </div>
             </div>
 
-            {/* Least Sellers */}
-            <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
-              <div className="bg-linear-to-r from-red-50 to-red-100/50 px-6 py-4 border-b border-red-200">
-                <div className="flex items-center gap-2">
-                  <TrendingDown className="w-5 h-5 text-red-600" />
-                  <h3 className="text-base font-semibold text-red-900">Productos Menos Vendidos</h3>
-                  <span className="ml-auto text-xs text-red-700 bg-red-200 px-2 py-1 rounded-full">
-                    {leastSellers.length} productos
-                  </span>
-                </div>
+            {/* Least sellers */}
+            <div className="min-w-0">
+              <div className="flex items-center gap-2.5 border-b border-slate-100 px-5 py-4 sm:px-6">
+                <TrendingDown className="h-4 w-4 text-slate-500" />
+                <h3 className="text-sm font-semibold text-slate-800">Productos menos vendidos</h3>
+                <span className="ml-auto rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-medium text-slate-600">
+                  {leastSellers.length} productos
+                </span>
               </div>
+
               <div className="divide-y divide-slate-100">
                 {leastSellers.length > 0 ? (
                   leastSellers.map((item) => (
                     <div
                       key={item.menuItems_id}
-                      className="flex items-center gap-3 px-4 py-3 hover:bg-slate-50 transition-colors"
+                      className="flex items-center gap-3 px-5 py-3.5 transition-colors hover:bg-slate-50 sm:px-6"
                     >
-                      <div className="shrink-0 w-8 text-center">
-                        <XCircle className="w-5 h-5 text-red-400 mx-auto" />
+                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-100 bg-slate-50">
+                        <XCircle className="h-4 w-4 text-slate-400" />
                       </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-slate-800 truncate">{item.item_name}</p>
-                        <div className="flex items-center gap-2 mt-0.5">
-                          <span className={`text-xs px-2 py-0.5 rounded-full ${getCategoryColor(item.category_name)}`}>
-                            {item.category_name}
-                          </span>
-                        </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-medium text-slate-800">{item.item_name}</p>
+                        <span className="mt-1 inline-flex rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-600">
+                          {item.category_name}
+                        </span>
                       </div>
-                      <div className="shrink-0 text-right">
-                        <p className="text-sm font-bold text-red-500">{formatNumber(item.total_quantity)}</p>
-                        <p className="text-xs text-slate-400">unidades</p>
+                      <div className="relative w-24 shrink-0 rounded-md px-2 py-1 text-right">
+                        <div
+                          className="pointer-events-none absolute inset-y-0 right-0 rounded-md bg-slate-100"
+                          style={{
+                            width: `${
+                              maxLeastQuantity > 0
+                                ? Math.max(12, (item.total_quantity / maxLeastQuantity) * 100)
+                                : 0
+                            }%`,
+                          }}
+                        />
+                        <p className="relative text-sm font-semibold text-slate-700 tabular-nums">
+                          {formatNumber(item.total_quantity)}
+                        </p>
+                        <p className="relative text-[11px] text-slate-400">unidades</p>
                       </div>
                     </div>
                   ))
                 ) : (
-                  <div className="text-center py-8 text-slate-400">
-                    <p className="text-sm">No hay productos menos vendidos</p>
+                  <div className="px-5 py-8 text-center text-sm text-slate-400">
+                    No hay productos menos vendidos
                   </div>
                 )}
               </div>
@@ -247,14 +292,14 @@ export function TopAndLeastReport({ data, loading, onSearch, today }: TopAndLeas
           </div>
         </>
       ) : (
-        <div className="text-center py-12 bg-slate-50 rounded-xl border border-slate-200">
-          <Package className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-          <p className="text-slate-500 font-medium">No hay datos de productos para mostrar</p>
-          <p className="text-sm text-slate-400 mt-1">
-            Selecciona un rango de fechas para ver los productos más y menos vendidos
-          </p>
+        <div className="p-5 sm:p-6">
+          <EmptyReportState
+            icon={Package}
+            title="No hay datos de productos para mostrar"
+            description="Seleccioná un rango de fechas para ver los productos más y menos vendidos."
+          />
         </div>
       )}
-    </div>
+    </section>
   );
 }

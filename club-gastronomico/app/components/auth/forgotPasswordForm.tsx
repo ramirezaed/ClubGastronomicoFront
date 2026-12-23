@@ -14,7 +14,7 @@ export const ForgotPasswordForm = () => {
           type="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none transition bg-gray-50"
+          className="w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
           placeholder="Correo electrónico"
           required
           disabled={loading}
@@ -22,11 +22,13 @@ export const ForgotPasswordForm = () => {
       </div>
 
       {error && (
-        <div className="bg-red-50 border border-red-200 text-red-600 p-3 rounded-xl text-sm text-center">{error}</div>
+        <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-center text-sm text-red-700">
+          {error}
+        </div>
       )}
 
       {success && (
-        <div className="bg-green-50 border border-green-200 text-green-600 p-3 rounded-xl text-sm text-center">
+        <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-center text-sm text-emerald-700">
           {success}
         </div>
       )}
@@ -34,11 +36,11 @@ export const ForgotPasswordForm = () => {
       <button
         type="submit"
         disabled={loading}
-        className="w-full bg-linear-to-r from-orange-500 to-orange-600 cursor-pointer text-white py-2.5 rounded-xl font-semibold hover:from-orange-600 hover:to-orange-700 transition transform hover:scale-[1.02] disabled:opacity-50 disabled:cursor-not-allowed shadow-md"
+        className="w-full cursor-pointer rounded-lg bg-blue-600 py-2.5 font-semibold text-white shadow-sm transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
       >
         {loading ? (
           <div className="flex items-center justify-center gap-2">
-            <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+            <div className="h-5 w-5 animate-spin rounded-full border-2 border-white border-t-transparent" />
             <span>Enviando...</span>
           </div>
         ) : (
@@ -49,7 +51,7 @@ export const ForgotPasswordForm = () => {
       <div className="text-center">
         <Link
           href="/login"
-          className="inline-flex items-center gap-2 text-sm text-orange-600 hover:text-orange-700 transition"
+          className="inline-flex items-center gap-2 text-sm text-blue-600 transition-colors hover:text-blue-700"
         >
           <ArrowLeft size={16} />
           Volver al inicio de sesión

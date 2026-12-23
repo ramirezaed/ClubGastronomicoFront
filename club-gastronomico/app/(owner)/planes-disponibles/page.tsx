@@ -1,14 +1,25 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { CreditCard, Package } from "lucide-react";
+import { useSession } from "next-auth/react";
 import { usePlans } from "@/hook/usePlans";
+import { usePlanRequests } from "@/hook/usePlanRequests";
 import { ErrorState } from "@/app/components/ui/errorState";
 import { LoadingState } from "@/app/components/ui/loandigstate";
+import Modal from "@/app/components/ui/Modal";
+import { PlanRequestModal } from "@/app/components/owner/PlanRequestModal";
 import { PageHeader, btnPrimary, cardClass } from "@/app/components/admin/ui";
+import type { Plans } from "@/types/plans.types";
 
 export default function AvailablePlansPage() {
   const { plans, loading, error, fetchPlans } = usePlans();
+  const { submitting, submitRequest } = usePlanRequests();
+  const { data: session } = useSession();
+
+  const [selectedPlan, setSelectedPlan] = useState<Plans | null>(null);
+  const [requestError, setRequestError] = useState<string | null>(null);
+  const [successOpen, setSuccessOpen] = useState(false);
 
   useEffect(() => {
     fetchPlans();
@@ -23,6 +34,28 @@ export default function AvailablePlansPage() {
   }
 
   const availablePlans = plans.filter((plan) => plan.is_active);
+
+  const handleOpenRequest = (plan: Plans) => {
+    setRequestError(null);
+    setSelectedPlan(plan);
+  };
+
+  const handleCloseRequest = () => {
+    if (submitting) return;
+    setSelectedPlan(null);
+    setRequestError(null);
+  };
+
+  const handleSubmitRequest = async (payload: { phone?: string; email: string }) => {
+    setRequestError(null);
+    try {
+      await submitRequest({ ...payload, message: "Cambio de plan" });
+      setSelectedPlan(null);
+      setSuccessOpen(true);
+    } catch (error) {
+      setRequestError(error instanceof Error ? error.message : "Error al enviar la solicitud");
+    }
+  };
 
   return (
     <div className="mx-auto flex min-h-screen w-full max-w-6xl flex-col gap-6 p-5 lg:p-8">
@@ -55,7 +88,11 @@ export default function AvailablePlansPage() {
               <p className="mt-4 min-h-[40px] text-sm leading-relaxed text-slate-500">{plan.description}</p>
 
               <div className="mt-6 border-t border-slate-200 pt-4">
-                <button type="button" className={`${btnPrimary} w-full cursor-pointer`}>
+                <button
+                  type="button"
+                  onClick={() => handleOpenRequest(plan)}
+                  className={`${btnPrimary} w-full cursor-pointer`}
+                >
                   Solicitar cambio de plan
                 </button>
               </div>
@@ -63,6 +100,25 @@ export default function AvailablePlansPage() {
           ))}
         </div>
       )}
+
+      <PlanRequestModal
+        key={selectedPlan?.id ?? "closed"}
+        open={!!selectedPlan}
+        planName={selectedPlan?.name}
+        defaultEmail={session?.user?.email ?? ""}
+        loading={submitting}
+        error={requestError}
+        onClose={handleCloseRequest}
+        onSubmit={handleSubmitRequest}
+      />
+
+      <Modal
+        isOpen={successOpen}
+        onClose={() => setSuccessOpen(false)}
+        theme="admin"
+        title="Solicitud enviada"
+        message="Tu solicitud de cambio de plan fue registrada. Un administrador se pondrá en contacto con vos."
+      />
     </div>
   );
 }

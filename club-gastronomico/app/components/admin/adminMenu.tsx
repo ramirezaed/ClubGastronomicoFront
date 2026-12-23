@@ -14,6 +14,7 @@ import {
   ChevronDown,
   UserCircle,
   UtensilsCrossed,
+  Inbox,
 } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { useAuth } from "@/hook/useAuth";
@@ -62,6 +63,12 @@ export function AdminMenu() {
       icon: Shield,
       href: "/roles",
       active: pathname === "/roles" || pathname?.startsWith("/roles/"),
+    },
+    {
+      label: "Solicitudes de plan",
+      icon: Inbox,
+      href: "/plan-requests",
+      active: pathname === "/plan-requests" || pathname?.startsWith("/plan-requests/"),
     },
   ];
 

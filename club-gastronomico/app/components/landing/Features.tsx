@@ -17,7 +17,6 @@ const features = [
     title: "Gestión de Empleados",
     description: "Crea cuentas para empleados. Define roles.",
   },
-
   {
     icon: BarChart3,
     title: "Reportes Avanzados",
@@ -27,28 +26,28 @@ const features = [
 
 export default function Features() {
   return (
-    <section id="servicios" className="py-20 bg-gray-50 px-6">
+    <section id="servicios" className="bg-white px-6 py-20">
       <div className="container mx-auto">
-        <div className="text-center mb-12">
-          <h2 className="text-4xl font-bold mb-4">
-            Todo lo que necesitas para <span className="text-orange-500">gestionar tu negocio</span>
+        <div className="mb-12 text-center">
+          <h2 className="mb-4 text-4xl font-bold tracking-tight text-slate-900">
+            Todo lo que necesitas para <span className="text-[#1E88E5]">gestionar tu negocio</span>
           </h2>
-          <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+          <p className="mx-auto max-w-2xl text-xl text-slate-600">
             Herramientas poderosas para optimizar cada aspecto de tu operación
           </p>
         </div>
 
-        <div className="grid md:grid-cols-4 gap-5">
+        <div className="grid gap-5 md:grid-cols-4">
           {features.map((feature, idx) => (
             <div
               key={idx}
-              className="bg-white p-6 rounded-2xl shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-1"
+              className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm transition-all hover:border-blue-200 hover:shadow-md"
             >
-              <div className="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center mb-4">
-                <feature.icon className="w-6 h-6 text-orange-600" />
+              <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-lg border border-blue-100 bg-blue-50">
+                <feature.icon className="h-6 w-6 text-[#1E88E5]" />
               </div>
-              <h3 className="text-xl font-bold mb-2">{feature.title}</h3>
-              <p className="text-gray-600">{feature.description}</p>
+              <h3 className="mb-2 text-xl font-bold text-slate-900">{feature.title}</h3>
+              <p className="text-slate-600">{feature.description}</p>
             </div>
           ))}
         </div>

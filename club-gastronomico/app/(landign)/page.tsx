@@ -17,7 +17,7 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-[#F3F5F9]">
       <Navbar scrollToSection={scrollToSection} />
       <Hero scrollToSection={scrollToSection} />
       <Features />

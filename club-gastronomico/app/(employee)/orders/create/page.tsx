@@ -14,7 +14,7 @@ type CartLine = { item: MenuItem; quantity: number };
 
 export default function CreateOrderPage() {
   const router = useRouter();
-  const { RegisterNewOrder, loading: orderLoading } = useOrder();
+  const { RegisterNewOrder, loading: loading } = useOrder();
 
   const [productos, setProductos] = useState<MenuItem[]>([]);
   const [cargando, setCargando] = useState(true);
@@ -319,10 +319,10 @@ export default function CreateOrderPage() {
 
           <button
             onClick={(e) => handleSubmit(e as unknown as React.FormEvent<HTMLFormElement>)}
-            disabled={orderLoading || cart.length === 0}
+            disabled={loading || cart.length === 0}
             className={`${btnPrimary} w-full`}
           >
-            {orderLoading ? "Registrando..." : "Registrar pedido"}
+            {loading ? "Registrando..." : "Registrar pedido"}
           </button>
         </aside>
       </div>

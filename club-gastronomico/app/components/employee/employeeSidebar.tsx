@@ -12,6 +12,7 @@ import {
   UtensilsCrossed,
   ChevronDown,
   UserCircle,
+  Wallet,
 } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { useAuth } from "@/hook/useAuth";
@@ -42,6 +43,12 @@ export function EmployeeSideBar() {
       icon: Tag,
       href: "/orders",
       active: pathname === "/orders" || pathname?.startsWith("/orders/"),
+    },
+    {
+      label: "Cierre de caja",
+      icon: Wallet,
+      href: "/cash-closure",
+      active: pathname === "/cash-closure" || pathname?.startsWith("/cash-closure/"),
     },
   ];
 

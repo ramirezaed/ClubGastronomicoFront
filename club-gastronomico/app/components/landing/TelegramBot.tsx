@@ -2,57 +2,59 @@ import { Bot, CheckCircle } from "lucide-react";
 
 export default function TelegramBot() {
   return (
-    <section className="relative py-20  bg-linear-to-br from-gray-900 via-gray-800 to-gray-900 text-white px-6">
+    <section className="relative bg-[#16294A] px-6 py-20 text-white">
       {/* Efecto decorativo superior */}
-      <div className="absolute top-0 left-0 right-0 h-0.5 bg-linear-to-r from-transparent via-orange-600 to-transparent"></div>
+      <div className="absolute left-0 right-0 top-0 h-0.5 bg-linear-to-r from-transparent via-[#1E88E5] to-transparent" />
 
       {/* Efecto decorativo inferior */}
-      <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-linear-to-r from-transparent via-orange-600 to-transparent"></div>
+      <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-linear-to-r from-transparent via-[#1E88E5] to-transparent" />
 
       <div className="container mx-auto">
-        <div className="grid md:grid-cols-2 gap-12 items-center">
+        <div className="grid items-center gap-12 md:grid-cols-2">
           <div>
-            <div className="inline-flex items-center bg-orange-500/20 px-4 py-2 rounded-full mb-6">
-              <Bot className="w-5 h-5 text-orange-400 mr-2" />
-              <span className="text-orange-400 font-semibold">Innovación en IA</span>
+            <div className="mb-6 inline-flex items-center rounded-full border border-white/10 bg-white/10 px-4 py-2">
+              <Bot className="mr-2 h-5 w-5 text-blue-300" />
+              <span className="font-semibold text-blue-200">Innovación en IA</span>
             </div>
-            <h2 className="text-4xl font-bold mb-4">Tu asistente IA en Telegram</h2>
-            <p className="text-xl text-gray-300 mb-6">Un empleado virtual disponible 24/7 para tomar pedidos.</p>
-            <ul className="space-y-3 mb-8">
+            <h2 className="mb-4 text-4xl font-bold tracking-tight">Tu asistente IA en Telegram</h2>
+            <p className="mb-6 text-xl text-slate-300">
+              Un empleado virtual disponible 24/7 para tomar pedidos.
+            </p>
+            <ul className="mb-8 space-y-3">
               {[
                 "Toma pedidos automáticamente",
                 "Responde preguntas frecuentes",
                 "Recomienda productos",
                 "Integración total con tu sistema",
               ].map((item, idx) => (
-                <li key={idx} className="flex items-center gap-2">
-                  <CheckCircle className="w-5 h-5 text-orange-400" />
+                <li key={idx} className="flex items-center gap-2 text-slate-100">
+                  <CheckCircle className="h-5 w-5 text-blue-300" />
                   <span>{item}</span>
                 </li>
               ))}
             </ul>
           </div>
           <div className="relative">
-            <div className="bg-gray-700 rounded-3xl p-4 shadow-2xl">
-              <div className="bg-white rounded-2xl p-4">
-                <div className="flex items-center gap-3 mb-4">
-                  <div className="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center">
-                    <Bot className="w-6 h-6 text-white" />
+            <div className="rounded-3xl border border-white/10 bg-white/10 p-4 shadow-2xl">
+              <div className="rounded-2xl bg-white p-4">
+                <div className="mb-4 flex items-center gap-3">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#1E88E5]">
+                    <Bot className="h-6 w-6 text-white" />
                   </div>
                   <div>
-                    <p className="font-bold text-gray-900">ClubGastronomicoBot</p>
-                    <p className="text-xs text-gray-500">online</p>
+                    <p className="font-bold text-slate-900">ClubGastronomicoBot</p>
+                    <p className="text-xs text-slate-500">online</p>
                   </div>
                 </div>
                 <div className="space-y-3">
-                  <div className="bg-gray-100 rounded-lg p-3">
-                    <p className="text-sm text-gray-800">🍕 Hola! ¿Qué te gustaría pedir hoy?</p>
+                  <div className="rounded-lg bg-slate-100 p-3">
+                    <p className="text-sm text-slate-800">🍕 Hola! ¿Qué te gustaría pedir hoy?</p>
                   </div>
-                  <div className="bg-orange-100 rounded-lg p-3 ml-auto max-w-[80%]">
-                    <p className="text-sm text-gray-800">Quiero 2 pizzas muzzarella</p>
+                  <div className="ml-auto max-w-[80%] rounded-lg bg-blue-50 p-3">
+                    <p className="text-sm text-slate-800">Quiero 2 pizzas muzzarella</p>
                   </div>
-                  <div className="bg-gray-100 rounded-lg p-3">
-                    <p className="text-sm text-gray-800">✅ Perfecto! Son $20.000. ¿Confirmas el pedido?</p>
+                  <div className="rounded-lg bg-slate-100 p-3">
+                    <p className="text-sm text-slate-800">✅ Perfecto! Son $20.000. ¿Confirmas el pedido?</p>
                   </div>
                 </div>
               </div>

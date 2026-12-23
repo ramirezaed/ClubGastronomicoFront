@@ -5,30 +5,32 @@ import Link from "next/link";
 
 export default function Planes() {
   return (
-    <section id="planes" className="py-20 px-6">
+    <section id="planes" className="bg-[#F3F5F9] px-6 py-20">
       <div className="container mx-auto">
-        <div className="text-center mb-12">
-          <h2 className="text-4xl font-bold mb-4">Elige el plan perfecto para tu negocio</h2>
-          <p className="text-xl text-gray-600">Sin sorpresas, sin costos ocultos</p>
+        <div className="mb-12 text-center">
+          <h2 className="mb-4 text-4xl font-bold tracking-tight text-slate-900">
+            Elige el plan perfecto para tu negocio
+          </h2>
+          <p className="text-xl text-slate-600">Sin sorpresas, sin costos ocultos</p>
         </div>
 
-        <div className="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto mb-12">
+        <div className="mx-auto mb-12 grid max-w-5xl gap-8 md:grid-cols-2">
           {/* Plan Free */}
-          <div className="bg-white rounded-2xl shadow-xl overflow-hidden border-2 border-gray-100 hover:border-orange-200 transition-all flex flex-col h-full">
-            <div className="p-8 flex flex-col h-full">
-              <div className="text-center mb-6">
-                <h3 className="text-2xl font-bold">Plan Free</h3>
-                <p className="text-gray-500 mt-2">Perfecto para empezar</p>
+          <div className="flex h-full flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition-all hover:border-blue-200">
+            <div className="flex h-full flex-col p-8">
+              <div className="mb-6 text-center">
+                <h3 className="text-2xl font-bold text-slate-900">Plan Free</h3>
+                <p className="mt-2 text-slate-500">Perfecto para empezar</p>
               </div>
-              <div className="text-center mb-6">
-                <span className="text-5xl font-bold">$0</span>
-                <span className="text-gray-500">/mes</span>
+              <div className="mb-6 text-center">
+                <span className="text-5xl font-bold tracking-tight text-slate-900">$0</span>
+                <span className="text-slate-500">/mes</span>
               </div>
-              <ul className="space-y-3 mb-8 grow">
+              <ul className="mb-8 grow space-y-3">
                 {["Toma de pedidos básica", "Gestión de pedidos", "Reportes básicos", "Soporte por email"].map(
                   (item, idx) => (
-                    <li key={idx} className="flex items-center gap-2">
-                      <CheckCircle className="w-5 h-5 text-green-500 shrink-0" />
+                    <li key={idx} className="flex items-center gap-2 text-slate-700">
+                      <CheckCircle className="h-5 w-5 shrink-0 text-emerald-600" />
                       <span>{item}</span>
                     </li>
                   ),
@@ -36,34 +38,34 @@ export default function Planes() {
               </ul>
             </div>
           </div>
-          {/* Plan Premiumbg-linear-to-br from-gray-900 via-gray-800 to-gray-900 */}
-          <div className="bg-linear-to-br from-orange-700 via-orange-400 to-orange-700 rounded-2xl shadow-2xl overflow-hidden relative flex flex-col h-full">
-            <div className="absolute top-4 right-4 bg-yellow-400 text-orange-900 px-3 py-1 rounded-full text-sm font-bold flex items-center gap-1 z-10">
-              <Star className="w-4 h-4" />
+
+          {/* Plan Premium */}
+          <div className="relative flex h-full flex-col overflow-hidden rounded-xl border border-[#0F1E38] bg-[#16294A] shadow-xl">
+            <div className="absolute right-4 top-4 z-10 flex items-center gap-1 rounded-full bg-[#1E88E5] px-3 py-1 text-sm font-semibold text-white">
+              <Star className="h-4 w-4" />
               Más popular
             </div>
-            <div className="p-8 text-white flex flex-col h-full">
-              <div className="text-center mb-6">
-                <div className="flex justify-center mb-2">
-                  <Crown className="w-10 h-10" />
+            <div className="flex h-full flex-col p-8 text-white">
+              <div className="mb-6 text-center">
+                <div className="mb-2 flex justify-center">
+                  <Crown className="h-10 w-10 text-blue-300" />
                 </div>
                 <h3 className="text-2xl font-bold">Plan Premium</h3>
-                <p className="text-orange-100 mt-2">Para negocios en crecimiento</p>
+                <p className="mt-2 text-slate-300">Para negocios en crecimiento</p>
               </div>
-              <div className="text-center mb-6">
-                <span className="text-5xl font-bold">$49.000</span>
-                <span className="text-orange-100">/mes</span>
+              <div className="mb-6 text-center">
+                <span className="text-5xl font-bold tracking-tight">$49.000</span>
+                <span className="text-slate-300">/mes</span>
               </div>
-              <ul className="space-y-3 mb-8 grow">
+              <ul className="mb-8 grow space-y-3">
                 {[
                   "Toma de pedidos con IA",
-                  // "Empleados ilimitados",
                   "Reportes Enfocados",
                   "Agente IA en Telegram",
                   "Soporte prioritario 24/7",
                 ].map((item, idx) => (
                   <li key={idx} className="flex items-center gap-2">
-                    <CheckCircle className="w-5 h-5 text-white shrink-0" />
+                    <CheckCircle className="h-5 w-5 shrink-0 text-blue-300" />
                     <span>{item}</span>
                   </li>
                 ))}
@@ -76,7 +78,7 @@ export default function Planes() {
         <div className="flex justify-center">
           <Link
             href="/register"
-            className="bg-linear-to-r from-orange-500 to-orange-600 text-white px-8 py-3 rounded-full font-semibold hover:from-orange-600 hover:to-orange-700 transition-all transform hover:scale-105 shadow-md inline-block text-center"
+            className="inline-block rounded-lg bg-blue-600 px-8 py-3 text-center font-semibold text-white shadow-sm transition-colors hover:bg-blue-700"
           >
             Comenzar Ahora
           </Link>

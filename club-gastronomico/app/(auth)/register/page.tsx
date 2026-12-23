@@ -8,6 +8,11 @@ import { useRouter } from "next/navigation";
 import Modal from "@/app/components/ui/Modal";
 import { Eye, EyeOff } from "lucide-react";
 
+const inputClass =
+  "w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20";
+
+const labelClass = "mb-2 block text-xs font-semibold uppercase tracking-wider text-slate-500";
+
 export default function RegisterPage() {
   const router = useRouter();
 
@@ -70,67 +75,68 @@ export default function RegisterPage() {
 
   return (
     <>
-      <div className="min-h-screen bg-linear-to-br from-gray-50 to-gray-100">
-        {/* <div className="w-full max-w-6xl mx-auto"> */}
+      <div className="min-h-screen bg-[#F3F5F9]">
         <div className="w-full">
-          <div className="bg-white  shadow-xl overflow-hidden">
+          <div className="overflow-hidden bg-white shadow-xl shadow-slate-900/10">
             <div className="flex flex-col md:flex-row">
               {/* Lado izquierdo - Logo y descripción */}
-              <div className="w-full md:w-1/2 bg-linear-to-br from-orange-500 to-orange-700 p-8 md:p-12 flex flex-col justify-center">
+              <div className="flex w-full flex-col justify-center bg-[#16294A] p-8 md:w-1/2 md:p-12">
                 <div className="mb-6">
-                  <div className="w-24 h-24 bg-white/20 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                  <div className="mx-auto mb-4 flex h-24 w-24 items-center justify-center rounded-2xl bg-[#1E88E5]">
                     <span className="text-5xl">🍽️</span>
                   </div>
-                  <h1 className="text-3xl md:text-4xl font-bold text-white mb-4 text-center">Club Gastronómico</h1>
-                  <p className="text-orange-100 text-lg text-center">
+                  <h1 className="mb-4 text-center text-3xl font-bold tracking-tight text-white md:text-4xl">
+                    Club Gastronómico
+                  </h1>
+                  <p className="text-center text-lg text-slate-300">
                     La plataforma completa para la gestión de tu negocio gastronómico
                   </p>
                 </div>
 
-                <div className="mt-8 space-y-3 text-orange-100 text-center">
+                <div className="mt-8 space-y-3 text-center text-slate-200">
                   <p className="flex justify-center gap-2">
-                    <span>✓</span> Gestión de negocio
+                    <span className="text-blue-300">✓</span> Gestión de negocio
                   </p>
                   <p className="flex justify-center gap-2">
-                    <span>✓</span> Menús digitales interactivos
+                    <span className="text-blue-300">✓</span> Menús digitales interactivos
                   </p>
                   <p className="flex justify-center gap-2">
-                    <span>✓</span> Asistente IA
+                    <span className="text-blue-300">✓</span> Asistente IA
                   </p>
                   <p className="flex justify-center gap-2">
-                    <span>✓</span> Reportes avanzados
+                    <span className="text-blue-300">✓</span> Reportes avanzados
                   </p>
                 </div>
               </div>
 
               {/* Lado derecho - Formulario */}
-              <div className="w-full md:w-1/2 p-8 md:p-12">
+              <div className="w-full p-8 md:w-1/2 md:p-12">
                 <div className="mb-8 text-center">
-                  <h2 className="text-2xl font-bold  text-gray-800">Crear cuenta</h2>
-                  <p className="text-gray-500 mt-2">Regístrate para comenzar</p>
+                  <h2 className="text-2xl font-bold tracking-tight text-slate-900">Crear cuenta</h2>
+                  <p className="mt-2 text-slate-500">Regístrate para comenzar</p>
                 </div>
 
                 <form onSubmit={handleSubmit} className="space-y-4">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">Nombre</label>
+                      <label className={labelClass}>Nombre</label>
                       <input
                         type="text"
                         value={name}
                         onChange={(e) => setName(e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none transition"
+                        className={inputClass}
                         placeholder="Tu nombre"
                         required
                       />
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">Apellido</label>
+                      <label className={labelClass}>Apellido</label>
                       <input
                         type="text"
                         value={lastname}
                         onChange={(e) => setLastName(e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none transition"
+                        className={inputClass}
                         placeholder="Tu apellido"
                         required
                       />
@@ -138,25 +144,25 @@ export default function RegisterPage() {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                    <label className={labelClass}>Email</label>
                     <input
                       type="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none transition"
+                      className={inputClass}
                       placeholder="tu@email.com"
                       required
                     />
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Contraseña</label>
+                    <label className={labelClass}>Contraseña</label>
                     <div className="relative">
                       <input
                         type={showPassword ? "text" : "password"}
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none transition pr-10"
+                        className={`${inputClass} pr-10`}
                         placeholder="••••••••"
                         required
                         minLength={6}
@@ -164,54 +170,48 @@ export default function RegisterPage() {
                       <button
                         type="button"
                         onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 transition-colors hover:text-slate-600"
                       >
-                        {showPassword ? (
-                          <Eye size={18} className="text-gray-400" />
-                        ) : (
-                          <EyeOff size={18} className="text-gray-400" />
-                        )}
+                        {showPassword ? <Eye size={18} /> : <EyeOff size={18} />}
                       </button>
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Confirmar Contraseña</label>
+                    <label className={labelClass}>Confirmar Contraseña</label>
                     <div className="relative">
                       <input
                         type={showConfirmPassword ? "text" : "password"}
                         value={confirmPassword}
                         onChange={(e) => setConfirmPassword(e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none transition pr-10"
+                        className={`${inputClass} pr-10`}
                         placeholder="••••••••"
                         required
                       />
                       <button
                         type="button"
                         onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 transition-colors hover:text-slate-600"
                       >
-                        {showConfirmPassword ? (
-                          <Eye size={18} className="text-gray-400" />
-                        ) : (
-                          <EyeOff size={18} className="text-gray-400" />
-                        )}
+                        {showConfirmPassword ? <Eye size={18} /> : <EyeOff size={18} />}
                       </button>
                     </div>
                   </div>
 
                   {error && (
-                    <div className="bg-red-50 border border-red-200 text-red-600 p-3 rounded-lg text-sm">{error}</div>
+                    <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+                      {error}
+                    </div>
                   )}
 
                   <button
                     type="submit"
                     disabled={cargando}
-                    className="w-full bg-linear-to-r from-orange-500 to-orange-600 text-white py-2 rounded-lg font-semibold hover:from-orange-600 hover:to-orange-700 cursor-pointer transition transform hover:scale-[1.02] disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="w-full cursor-pointer rounded-lg bg-blue-600 py-2.5 font-semibold text-white shadow-sm transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {cargando ? (
                       <div className="flex items-center justify-center gap-2">
-                        <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                        <div className="h-5 w-5 animate-spin rounded-full border-2 border-white border-t-transparent" />
                         <span>Registrando...</span>
                       </div>
                     ) : (
@@ -221,9 +221,9 @@ export default function RegisterPage() {
                 </form>
 
                 <div className="mt-6 text-center">
-                  <p className="text-sm text-gray-600">
+                  <p className="text-sm text-slate-600">
                     ¿Ya tienes una cuenta?{" "}
-                    <Link href="/login" className="text-orange-600 font-semibold hover:text-orange-700 transition">
+                    <Link href="/login" className="font-semibold text-blue-600 transition-colors hover:text-blue-700">
                       Iniciar sesión
                     </Link>
                   </p>
@@ -234,7 +234,13 @@ export default function RegisterPage() {
         </div>
       </div>
 
-      <Modal isOpen={modalOpen} onClose={handleCloseModal} title="¡Registro exitoso!" message={modalMessage} />
+      <Modal
+        isOpen={modalOpen}
+        onClose={handleCloseModal}
+        title="¡Registro exitoso!"
+        message={modalMessage}
+        theme="admin"
+      />
     </>
   );
 }

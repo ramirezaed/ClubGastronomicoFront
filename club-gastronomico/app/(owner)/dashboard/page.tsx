@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo } from "react";
 import { useReports } from "@/hook/useReports";
 import { useCompany } from "@/hook/useCompany";
 import { useOwnerCompany } from "@/hook/useOwnerCompany";
 import { CompanyRequiredState } from "@/app/components/owner/CompanyRequiredState";
 import { ErrorState } from "@/app/components/ui/errorState";
-import { TrendingUp, Trophy, Clock, XCircle, BarChart3, ArrowUpDown } from "lucide-react";
-import { ReportsTabs } from "@/app/components/reports/ReportsTabs";
+import { BarChart3 } from "lucide-react";
+import { ExecutiveKpis } from "@/app/components/reports/ExecutiveKpis";
 import { SalesReport } from "@/app/components/reports/SalesReport";
 import { TopItemsReport } from "@/app/components/reports/TopItemsReport";
 import { TopAndLeastReport } from "@/app/components/reports/TopAndLeastReport";
@@ -15,7 +15,6 @@ import { TopHoursReport } from "@/app/components/reports/TopHoursReport";
 import { CancellationsAnalysisReport } from "@/app/components/reports/CancelledAnalisys";
 import { EvolutionsMonths } from "@/app/components/reports/EvolutionsMonths";
 import { LoadingState } from "@/app/components/ui/loandigstate";
-import { PageHeader, cardClass } from "@/app/components/admin/ui";
 
 type TabId = "ventas" | "top" | "topandleast" | "horas" | "cancelaciones" | "evolucion";
 
@@ -46,7 +45,6 @@ export default function Reports() {
   const { loading: companyLoading, hasCompany } = useOwnerCompany();
 
   const today = new Date().toISOString().split("T")[0];
-  const [activeTab, setActiveTab] = useState<TabId>("ventas");
 
   // 1) Traer la company del usuario autenticado (para leer el plan)
   useEffect(() => {
@@ -65,44 +63,7 @@ export default function Reports() {
     return FREE_TABS; // fallback seguro
   }, [planName]);
 
-  const allTabs = [
-    {
-      id: "ventas" as const,
-      label: "Ventas y Cancelaciones",
-      icon: <TrendingUp className="w-4 h-4" />,
-    },
-    {
-      id: "top" as const,
-      label: "Top 5 Productos",
-      icon: <Trophy className="w-4 h-4" />,
-    },
-    {
-      id: "topandleast" as const,
-      label: "Más y Menos Vendidos",
-      icon: <ArrowUpDown className="w-4 h-4" />,
-    },
-    {
-      id: "horas" as const,
-      label: "Horas pico",
-      icon: <Clock className="w-4 h-4" />,
-    },
-    {
-      id: "cancelaciones" as const,
-      label: "Análisis de Cancelaciones",
-      icon: <XCircle className="w-4 h-4" />,
-    },
-    {
-      id: "evolucion" as const,
-      label: "Evolución de Ventas",
-      icon: <BarChart3 className="w-4 h-4" />,
-    },
-  ];
-
-  const tabs = useMemo(
-    () => allTabs.filter((t) => allowedTabs.includes(t.id)),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [allowedTabs],
-  );
+  const isPremium = allowedTabs.includes("evolucion");
 
   // 2) Fetches según el plan
   useEffect(() => {
@@ -131,13 +92,6 @@ export default function Reports() {
     fetchCancellationsAnalysis,
     fetchEvolutions,
   ]);
-
-  // 3) Si el tab activo no está permitido (ej. plan cambió), vuelve a "ventas"
-  useEffect(() => {
-    if (allowedTabs.length && !allowedTabs.includes(activeTab)) {
-      setActiveTab("ventas");
-    }
-  }, [allowedTabs, activeTab]);
 
   const handleSalesSearch = async (date: string) => {
     await fetchDailySales(date);
@@ -211,47 +165,92 @@ export default function Reports() {
   }
 
   return (
-    <div className="mx-auto flex min-h-screen w-full max-w-7xl flex-col gap-6 p-5 lg:p-8">
-      <PageHeader icon={BarChart3} title="Informes" subtitle="Analiza las ventas, productos y horarios de tu negocio" />
+    <div className="min-h-screen w-full bg-[#F8FAFC]">
+      <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-6 p-4 sm:p-6 lg:p-8">
+        <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div className="flex items-start gap-3">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-indigo-100 bg-indigo-50">
+              <BarChart3 className="h-5 w-5 text-indigo-600" />
+            </span>
+            <div>
+              <h1 className="text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">
+                Tablero ejecutivo
+              </h1>
+              <p className="mt-0.5 text-sm text-slate-500">
+                Ventas, productos y operación de tu negocio en una sola vista.
+              </p>
+            </div>
+          </div>
 
-      <div className="flex flex-col gap-6">
-        <ReportsTabs
-          tabs={tabs}
-          activeTab={activeTab}
-          onTabChange={(tabId) => setActiveTab(tabId as TabId)}
-          className="w-full"
-        >
-          <div className={`${cardClass} w-full p- sm:p-6`}>
-            {activeTab === "ventas" && (
+          {planName && (
+            <span className="inline-flex w-fit items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 shadow-sm">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+              Plan {planName}
+            </span>
+          )}
+        </header>
+
+        <ExecutiveKpis
+          isPremium={isPremium}
+          dailySales={dailySales}
+          canceledSales={canceledSales}
+          topItems={topItems}
+          evolutions={evolutions}
+          analysisCancelled={analysisCancelled}
+          topHours={topHours}
+        />
+
+        <div className="grid grid-cols-12 gap-5">
+          {allowedTabs.includes("evolucion") && (
+            <div className="col-span-12 xl:col-span-8">
+              <EvolutionsMonths evolutions={evolutions} loading={loading} />
+            </div>
+          )}
+
+          {allowedTabs.includes("top") && (
+            <div className={`col-span-12 ${isPremium ? "xl:col-span-4" : ""}`}>
+              <TopItemsReport
+                topItems={topItems}
+                onSearch={handleTopItemsSearch}
+                today={today}
+                compact={isPremium}
+              />
+            </div>
+          )}
+
+          {allowedTabs.includes("cancelaciones") && (
+            <div className="col-span-12">
+              <CancellationsAnalysisReport
+                analysis={analysisCancelled}
+                onSearch={handleCancellationsAnalysisSearch}
+                today={today}
+              />
+            </div>
+          )}
+
+          {allowedTabs.includes("ventas") && (
+            <div className={`col-span-12 ${isPremium ? "xl:col-span-4" : ""}`}>
               <SalesReport
                 dailySales={dailySales}
                 canceledSales={canceledSales}
                 onSearch={handleSalesSearch}
                 today={today}
               />
-            )}
+            </div>
+          )}
 
-            {activeTab === "top" && (
-              <TopItemsReport topItems={topItems} onSearch={handleTopItemsSearch} today={today} />
-            )}
-
-            {activeTab === "topandleast" && <TopAndLeastReport data={topAndLeast} loading={loading} />}
-
-            {activeTab === "horas" && (
+          {allowedTabs.includes("horas") && (
+            <div className={`col-span-12 ${isPremium ? "xl:col-span-8" : ""}`}>
               <TopHoursReport topHours={topHours} onSearch={handleTopHoursSearch} today={today} />
-            )}
+            </div>
+          )}
 
-            {activeTab === "cancelaciones" && (
-              <CancellationsAnalysisReport
-                analysis={analysisCancelled}
-                onSearch={handleCancellationsAnalysisSearch}
-                today={today}
-              />
-            )}
-
-            {activeTab === "evolucion" && <EvolutionsMonths evolutions={evolutions} loading={loading} />}
-          </div>
-        </ReportsTabs>
+          {allowedTabs.includes("topandleast") && (
+            <div className="col-span-12">
+              <TopAndLeastReport data={topAndLeast} loading={loading} today={today} />
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

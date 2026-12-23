@@ -78,6 +78,8 @@ export default function OrdersPage() {
     return grouped;
   }, [orders, selectedDate, overrides]);
 
+  const todayDate = toDateInputValue(new Date());
+
   const handleDrop = useCallback(
     async (e: React.DragEvent, target: OrderStatus) => {
       e.preventDefault();
@@ -166,12 +168,17 @@ export default function OrdersPage() {
               id="date-filter"
               type="date"
               value={selectedDate}
-              onChange={(e) => setSelectedDate(e.target.value)}
+              max={todayDate}
+              onChange={(e) => {
+                const value = e.target.value;
+                if (value && value > todayDate) return;
+                setSelectedDate(value);
+              }}
               className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 shadow-sm outline-none transition-colors focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
             />
             <button
               type="button"
-              onClick={() => setSelectedDate(toDateInputValue(new Date()))}
+              onClick={() => setSelectedDate(todayDate)}
               className={btnSubtle}
             >
               Hoy

@@ -15,6 +15,7 @@ import {
   UserCircle,
   BarChart3,
   CreditCard,
+  Wallet,
 } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { useAuth } from "@/hook/useAuth";
@@ -69,6 +70,12 @@ export function OwnerSideBar() {
       icon: Tag,
       href: "/categorias",
       active: pathname === "/categorias" || pathname?.startsWith("/categorias/"),
+    },
+    {
+      label: "Cierres de caja",
+      icon: Wallet,
+      href: "/cash-closures",
+      active: pathname === "/cash-closures" || pathname?.startsWith("/cash-closures/"),
     },
     {
       label: "Planes disponibles",

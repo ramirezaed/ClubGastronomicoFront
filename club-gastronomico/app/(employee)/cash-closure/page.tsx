@@ -203,7 +203,7 @@ export default function CashClosurePage() {
               {formatMoney(summary.expected_amount)}
             </p>
             <p className="mt-2 text-xs text-slate-500">
-              Incluye los pedidos completados registrados por tu usuario en el período.
+              Incluye los pedidos completados del período, incluidos los pedidos recibidos por el bot.
             </p>
           </div>
 

@@ -5,10 +5,18 @@ export interface CashSummaryResponse {
   last_closure_at: string | null;
 }
 
+export interface CashClosureEmployee {
+  id: string;
+  name: string;
+  lastname: string;
+  email: string;
+}
+
 export interface CashClosure {
   id: string;
   company_id: string;
   employee_id: string;
+  employee?: CashClosureEmployee | null;
   expected_amount: number;
   declared_amount: number;
   difference: number;

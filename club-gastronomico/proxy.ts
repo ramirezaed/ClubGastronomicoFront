@@ -11,7 +11,15 @@ const ROLE_HOME: Record<Role, string> = {
 
 const ROLE_PREFIXES: Record<Role, string[]> = {
   SuperAdmin: ["/users", "/companies", "/plans", "/plan-requests"],
-  owner: ["/dashboard", "/categories", "/employees", "/reports", "/mi-empresa", "/planes-disponibles"],
+  owner: [
+    "/dashboard",
+    "/categories",
+    "/employees",
+    "/reports",
+    "/mi-empresa",
+    "/planes-disponibles",
+    "/cash-closures",
+  ],
   employee: ["/orders", "/register-order", "/cash-closure"],
 };
 
@@ -47,8 +55,9 @@ export default withAuth(
 
     // Verificar roles
     const role = token?.user?.role_name as Role;
+    const matchesPrefix = (path: string, prefix: string) => path === prefix || path.startsWith(`${prefix}/`);
     const isUnauthorized = (Object.entries(ROLE_PREFIXES) as [Role, string[]][]).some(
-      ([r, prefixes]) => r !== role && prefixes.some((p) => pathname.startsWith(p)),
+      ([r, prefixes]) => r !== role && prefixes.some((p) => matchesPrefix(pathname, p)),
     );
 
     if (isUnauthorized) {
@@ -89,6 +98,7 @@ export const config = {
     "/orders/:path*",
     "/register-order/:path*",
     "/cash-closure/:path*",
+    "/cash-closures/:path*",
     "/plan-requests/:path*",
   ],
 };
